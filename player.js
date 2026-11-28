@@ -2602,6 +2602,7 @@ input[type=range].cfm-sb-vol-slider::-webkit-slider-thumb {
     'cor-file.html',
     'cor-performance-assessment.html',
     'cor-trouble.html',
+    'cor-handover.html',
     'cors.html',
     'award-decision-documents.html',
     'award-notice-letters.html',
