@@ -1159,7 +1159,7 @@
   font-family: 'Rajdhani', sans-serif; font-size: 0.95rem; font-weight: 700;
   color: #fff; letter-spacing: 0.5px; white-space: nowrap;
 }
-.cfm-brand-logo span { color: var(--cfm-accent, #4a9eff); }
+.cfm-brand-logo span { color: var(--cfm-accent-text, var(--cfm-accent, #4a9eff)); }
 .cfm-on-air {
   font-size: 0.55rem; font-weight: 700; letter-spacing: 1.5px;
   text-transform: uppercase; color: #ef4444;
@@ -1198,7 +1198,7 @@
 }
 .cfm-meta-genre {
   display: inline-block; font-size: 0.6rem; font-weight: 700;
-  color: var(--cfm-accent, #4a9eff);
+  color: var(--cfm-accent-text, var(--cfm-accent, #4a9eff));
   background: rgba(74,158,255,0.1); border-radius: 3px;
   padding: 0.1rem 0.35rem; margin-top: 0.15rem; letter-spacing: 0.5px;
 }
@@ -1999,6 +1999,28 @@ input[type=range].cfm-sb-vol-slider::-webkit-slider-thumb {
   // ── ACCENT COLOR UPDATER ─────────────────────────────────────────
   function setAccent(color) {
     document.documentElement.style.setProperty('--cfm-accent', color);
+    document.documentElement.style.setProperty('--cfm-accent-text', readableAccent(color));
+  }
+
+  // Lighten a track accent until small text on the player's dark panel meets WCAG AA (4.5:1).
+  function readableAccent(color) {
+    var m = /^#?([0-9a-f]{6})$/i.exec(String(color || '').trim());
+    if (!m) return color;
+    var n = parseInt(m[1], 16);
+    var rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    function lum(c) {
+      return c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); })
+        .reduce(function (a, v, i) { return a + v * [0.2126, 0.7152, 0.0722][i]; }, 0);
+    }
+    var bg = lum([13, 19, 41]);
+    for (var step = 0; step <= 20; step += 1) {
+      var t = step / 20;
+      var c = rgb.map(function (v) { return Math.round(v + (255 - v) * t); });
+      if ((lum(c) + 0.05) / (bg + 0.05) >= 4.6) {
+        return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('');
+      }
+    }
+    return '#ffffff';
   }
 
   // ── FLOATING PLAYER BUILD ────────────────────────────────────────
@@ -2050,8 +2072,8 @@ input[type=range].cfm-sb-vol-slider::-webkit-slider-thumb {
         '<input type="range" class="cfm-vol-slider" id="cfm-vol" aria-label="Volume" min="0" max="1" step="0.01" value="' + state.vol + '">',
       '</div>',
       ccoToggleHtml('cfm-cco-toggle', 'cfm-cco-toggle'),
-      '<button class="cfm-playlist-btn" id="cfm-list-btn" type="button" title="Open song list" aria-label="Open song list, ' + TRACKS.length + ' tracks" aria-controls="cfm-drawer" aria-expanded="false">',
-        '&#9776; <span class="cfm-playlist-text">Song List</span><span class="cfm-playlist-count">' + TRACKS.length + '</span>',
+      '<button class="cfm-playlist-btn" id="cfm-list-btn" type="button" title="Open song list" aria-label="Song List ' + TRACKS.length + ' tracks" aria-controls="cfm-drawer" aria-expanded="false">',
+        '&#9776; <span class="cfm-playlist-text">Song List</span> <span class="cfm-playlist-count">' + TRACKS.length + '</span>',
       '</button>'
     ].join('');
 
@@ -2238,7 +2260,7 @@ input[type=range].cfm-sb-vol-slider::-webkit-slider-thumb {
           '<div class="cfm-sb-header-actions">',
             '<span class="cfm-on-air">On Air</span>',
             ccoToggleHtml('cfm-sb-cco-toggle', 'cfm-sb-cco-toggle'),
-            '<button class="cfm-sb-list-btn" id="cfm-sb-list-btn" type="button" aria-controls="cfm-sb-song-panel" aria-expanded="false" title="Open song list" aria-label="Open song list, ' + TRACKS.length + ' tracks">&#9776; Song List <span class="cfm-sb-list-count">' + TRACKS.length + '</span></button>',
+            '<button class="cfm-sb-list-btn" id="cfm-sb-list-btn" type="button" aria-controls="cfm-sb-song-panel" aria-expanded="false" title="Open song list" aria-label="Song List ' + TRACKS.length + ' tracks">&#9776; Song List <span class="cfm-sb-list-count">' + TRACKS.length + '</span></button>',
           '</div>',
         '</div>',
         '<div class="cfm-sb-art-wrap">',
@@ -2718,6 +2740,7 @@ input[type=range].cfm-sb-vol-slider::-webkit-slider-thumb {
     'stafford-act.html',
     'federal-register.html',
     'gao-decisions.html',
+    'gao-far.html',
     'asbca.html',
     'far-overhaul.html'
   ];
