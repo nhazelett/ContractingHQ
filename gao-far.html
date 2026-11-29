@@ -46,6 +46,14 @@
     .gf-stat-label { color: var(--gf-muted); font-size: .78rem; margin-top: .35rem; }
     .gf-stat-note { color: var(--gf-muted); font-size: .8rem; margin: .2rem 0 1.2rem; }
 
+    .gf-about { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.4rem; border: 1px solid var(--gf-line); border-radius: 8px; background: rgba(4, 12, 28, .6); padding: 1rem 1.2rem; margin: 0 0 1.2rem; }
+    .gf-about h2 { font-family: "Rajdhani", sans-serif; font-size: 1.25rem; color: #fff; margin: 0 0 .45rem; }
+    .gf-about h3 { font-family: "Rajdhani", sans-serif; font-size: .95rem; letter-spacing: .8px; text-transform: uppercase; color: var(--gf-gold); margin: 0 0 .55rem; }
+    .gf-about p { margin: 0; color: #c4d2e6; line-height: 1.65; font-size: .93rem; }
+    .gf-legend { margin: 0; display: grid; gap: .5rem; }
+    .gf-legend dt { margin: 0; }
+    .gf-legend dd { margin: .2rem 0 0; color: #c4d2e6; font-size: .86rem; line-height: 1.5; }
+    @media (max-width: 760px) { .gf-about { grid-template-columns: 1fr; } }
     .gf-views { display: flex; gap: .4rem; border-bottom: 1px solid var(--gf-line); margin: 1rem 0 1.1rem; }
     .gf-view {
       border: 0; background: transparent; color: var(--gf-muted); font: inherit; font-weight: 700;
@@ -259,6 +267,23 @@
         <div class="gf-stat"><div class="gf-stat-value" id="gfStatUpdated">&nbsp;</div><div class="gf-stat-label">Last updated</div></div>
       </div>
       <p class="gf-stat-note">Counts reflect published GAO decisions.</p>
+      <section class="gf-about" aria-labelledby="gfAboutTitle">
+        <div>
+          <h2 id="gfAboutTitle">What a doctrine card is</h2>
+          <p>GAO decides bid protests one case at a time, but over decades it keeps applying the same rules: when prejudice is required, when a protest is late, what counts as an unstated criterion, where clarifications end. Most of those rules are not written in the FAR. A doctrine card states one of them in plain English, shows the fact patterns GAO has sustained and denied, lists the leading decisions with links to the full text on gao.gov, and maps where the rule sits in the FAR before and after the RFO. Government wins are included on purpose, because they show how much room a reasonable decision has.</p>
+        </div>
+        <div>
+          <h3>Precedent labels</h3>
+          <dl class="gf-legend">
+            <dt><span class="gf-chip gf-chip--carries-over">Same statute, same principle</span></dt>
+            <dd>The RFO did not change the basis for the rule.</dd>
+            <dt><span class="gf-chip gf-chip--untested">Text changed, not yet tested</span></dt>
+            <dd>The RFO rewrote the relevant text and GAO has not ruled under the new text yet.</dd>
+            <dt><span class="gf-chip gf-chip--rfo-decided">Decided under RFO text</span></dt>
+            <dd>GAO has already applied the RFO version.</dd>
+          </dl>
+        </div>
+      </section>
     </header>
 
     <div class="gf-views" role="group" aria-label="View">
@@ -533,7 +558,7 @@
       '<p class="gf-rule">' + esc(c.rule) + '</p>' +
       '<h3>How GAO applies it</h3>' + c.detail.split(/\n\n+/).map(function (para) { return '<p>' + esc(para) + '</p>'; }).join('') +
       '<div class="gf-cols">' +
-        '<div class="gf-col gf-col--sus"><h4>Sustained when</h4><ul>' + c.sustainedWhen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="gf-col gf-col--sus"><h4>Sustained when</h4><ul>' + (c.sustainedWhen.length ? c.sustainedWhen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') : '<li>None of the decisions on this card is a sustain.</li>') + '</ul></div>' +
         '<div class="gf-col gf-col--den"><h4>Denied or dismissed when</h4><ul>' + c.deniedWhen.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
       '</div>' +
       '<h3>Precedent under the RFO</h3><div class="gf-prec"><p>' + precChip(c.precedent) + '</p><p><strong>' + esc(p.label) + ':</strong> ' + esc(p.meaning) + '</p><p>' + esc(c.precedentNote) + '</p></div>' +
