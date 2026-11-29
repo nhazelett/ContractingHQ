@@ -160,6 +160,19 @@
     .gf-feed-controls { display: flex; flex-wrap: wrap; gap: .65rem; align-items: end; border: 1px solid var(--gf-line); background: rgba(4, 12, 28, .94); border-radius: 8px; padding: .75rem; margin-bottom: 1rem; }
     .gf-feed-controls .gf-field { min-width: 200px; }
 
+    .gf-dsearch-field { flex: 1 1 340px; }
+    .gf-dsearch-note { color: var(--gf-muted); font-size: .82rem; line-height: 1.5; margin: -.4rem 0 1rem; }
+    .gf-dsearch-hint { color: var(--gf-muted); font-size: .85rem; line-height: 1.55; }
+    .gf-dsearch-hint code, .gf-hit-cites code { color: #cfe4ff; background: rgba(74, 158, 255, .14); border-radius: 4px; padding: 0 .3rem; font-size: .82rem; }
+    .gf-hit-cites { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0 0 .5rem; font-size: .78rem; color: var(--gf-muted); }
+    .gf-feed mark { background: rgba(251, 191, 36, .28); color: #fff; border-radius: 3px; padding: 0 .1rem; }
+    .gf-feed details { margin: 0 0 .55rem; }
+    .gf-feed summary { cursor: pointer; color: #8ec5ff; font-size: .85rem; font-weight: 700; }
+    .gf-feed summary:focus-visible { outline: 2px solid var(--gf-blue); outline-offset: 2px; }
+    .gf-digest { margin: .5rem 0 0; padding: .6rem .8rem; border-left: 3px solid var(--gf-line); color: #c8d5e8; font-size: .88rem; line-height: 1.6; }
+    .gf-digest p { margin: 0 0 .5rem; }
+    .gf-more { margin-top: .9rem; }
+    .gf-outcome--granted { color: #1d1302; background: var(--gf-gold); }
     .gf-empty { border: 1px dashed var(--gf-line); border-radius: 8px; padding: 1.2rem; color: var(--gf-muted); }
     .gf-legal { margin: 2.2rem 0 0; border-top: 1px solid var(--gf-line); padding-top: 1rem; color: var(--gf-muted); font-size: .84rem; line-height: 1.6; }
     .gf-shell [hidden] { display: none !important; }
@@ -289,6 +302,7 @@
     <div class="gf-views" role="group" aria-label="View">
       <button type="button" class="gf-view" data-view="cards" aria-pressed="true">Doctrine cards</button>
       <button type="button" class="gf-view" data-view="recent" aria-pressed="false">Recent decisions</button>
+      <button type="button" class="gf-view" data-view="search" aria-pressed="false">Search all decisions</button>
     </div>
 
     <section id="gfCardsView" aria-label="Doctrine cards">
@@ -344,6 +358,28 @@
       <ul class="gf-feed" id="gfFeed"></ul>
     </section>
 
+    <section id="gfSearchView" class="gf-feed-view" aria-label="Search all decisions" hidden>
+      <form class="gf-feed-controls" role="search" onsubmit="return false;">
+        <div class="gf-field gf-dsearch-field">
+          <label for="gfDecSearch">Search published decisions</label>
+          <input class="gf-input" id="gfDecSearch" type="search" autocomplete="off" placeholder="Clause, FAR section, or words: 52.217-8, 15.404-1, option to extend" />
+        </div>
+        <div class="gf-field">
+          <label for="gfDecOutcome">Outcome</label>
+          <select class="gf-select" id="gfDecOutcome">
+            <option value="all">All outcomes</option>
+            <option value="sus">Sustained (in whole or part)</option>
+            <option value="gov">Denied or dismissed</option>
+          </select>
+        </div>
+      </form>
+      <p class="gf-dsearch-note" id="gfDecCoverage"></p>
+      <p class="gf-status"><span id="gfDecResult" aria-live="polite"></span></p>
+      <h2 class="gf-sr">Matching decisions</h2>
+      <ul class="gf-feed" id="gfDecList"></ul>
+      <div class="gf-more"><button type="button" class="gf-btn" id="gfDecMore" hidden>Show more results</button></div>
+    </section>
+
     <p class="gf-legal gf-legal-screen">Educational reference. Not legal advice. Not affiliated with GAO, the U.S. Air Force, or DoD. Outcomes reflect published GAO decisions; dismissals and corrective action are mostly not published.</p>
   </div>
 </main>
@@ -396,7 +432,7 @@
   };
   var OUTCOMES = { 'denied': 'Denied', 'denied-in-part': 'Denied in part', 'sustained': 'Sustained', 'sustained-in-part': 'Sustained in part', 'dismissed': 'Dismissed' };
 
-  var state = { view: 'cards', concept: 'all', topic: 'all', prec: 'all', lens: 'all', q: '', card: '', fconcept: 'all', foutcome: 'all' };
+  var state = { view: 'cards', concept: 'all', topic: 'all', prec: 'all', lens: 'all', q: '', card: '', fconcept: 'all', foutcome: 'all', s: '', dout: 'all' };
   var data = { cards: [], decisions: [], meta: {} };
 
   var el = function (id) { return document.getElementById(id); };
@@ -414,7 +450,7 @@
   // ---- URL hash state (no storage) ----
   function readHash() {
     var h = (window.location.hash || '').replace(/^#/, '');
-    var s = { view: 'cards', concept: 'all', topic: 'all', prec: 'all', lens: 'all', q: '', card: '', fconcept: 'all', foutcome: 'all' };
+    var s = { view: 'cards', concept: 'all', topic: 'all', prec: 'all', lens: 'all', q: '', card: '', fconcept: 'all', foutcome: 'all', s: '', dout: 'all' };
     h.split('&').forEach(function (pair) {
       if (!pair) return;
       var i = pair.indexOf('=');
@@ -427,7 +463,7 @@
   }
   function writeHash(push) {
     var parts = [];
-    var defaults = { view: 'cards', concept: 'all', topic: 'all', prec: 'all', lens: 'all', q: '', card: '', fconcept: 'all', foutcome: 'all' };
+    var defaults = { view: 'cards', concept: 'all', topic: 'all', prec: 'all', lens: 'all', q: '', card: '', fconcept: 'all', foutcome: 'all', s: '', dout: 'all' };
     Object.keys(defaults).forEach(function (k) {
       if (k === 'view' && state.card) return;
       if (state[k] !== defaults[k]) parts.push(k + '=' + encodeURIComponent(state[k]));
@@ -516,7 +552,7 @@
     var list = filteredCards(false);
     var grid = el('gfGrid');
     if (!list.length) {
-      grid.innerHTML = '<li class="gf-empty">No cards match these filters.</li>';
+      grid.innerHTML = '<li class="gf-empty">No cards match these filters.' + (state.q.trim() ? ' <button type="button" class="gf-reset" data-dsearch="' + esc(state.q.trim()) + '">Search all published decisions for &ldquo;' + esc(state.q.trim()) + '&rdquo;</button>' : '') + '</li>';
     } else {
       grid.innerHTML = list.map(function (c) {
         var gov = c.decisions.filter(function (d) { return d.govWin; }).length;
@@ -595,13 +631,148 @@
     }).join('') : '<li class="gf-empty">No decisions match these filters.</li>';
   }
 
+  // ---- full decision search ----
+  var idx = { loaded: false, loading: null, recs: [], aliases: [], manifest: null, shown: 25 };
+  var STOP = { the: 1, a: 1, an: 1, of: 1, to: 1, and: 1, or: 1, in: 1, on: 1, for: 1, is: 1, as: 1, at: 1, by: 1, that: 1, with: 1, be: 1, must: 1, gao: 1, far: 1, rfo: 1, dfars: 1, clause: 1, section: 1, protest: 1, decision: 1, ruling: 1, case: 1 };
+  var IDX_OUT = { 'sustained': 'Sustained', 'sustained-in-part': 'Sustained in part', 'denied': 'Denied', 'denied-in-part': 'Denied in part', 'dismissed': 'Dismissed', 'granted': 'Request granted' };
+  function loadIndex() {
+    if (idx.loaded) return Promise.resolve();
+    if (idx.loading) return idx.loading;
+    el('gfDecResult').textContent = 'Loading the decision index…';
+    idx.loading = getJSON('data/gao-far/index/manifest.json').then(function (man) {
+      idx.manifest = man;
+      return Promise.all([getJSON('data/gao-far/index/aliases.json')].concat(man.files.map(function (f) { return getJSON('data/gao-far/index/' + f.file); })));
+    }).then(function (res) {
+      idx.aliases = res[0] || [];
+      res.slice(1).forEach(function (arr) { idx.recs = idx.recs.concat(arr); });
+      idx.recs.forEach(function (r) {
+        r._cites = (r.c || []).map(function (c) { return c.k.replace(/^(RFO|DFARS|PGI) /, '').toLowerCase(); });
+        r._text = [r.n, r.b, r.a, r.g, r.r].concat(Object.keys(r.s || {}).map(function (k) { return r.s[k]; })).join(' ').toLowerCase();
+      });
+      idx.recs.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+      idx.loaded = true;
+      var m = idx.manifest;
+      el('gfDecCoverage').innerHTML = 'Covers <strong>' + m.count + '</strong> published GAO bid protest decisions dated ' + esc(fmtDate(m.from)) + ' through ' + esc(fmtDate(m.to)) + '. Results come from each decision&rsquo;s own digest and the citations in its text, linked to the full decision on gao.gov. They are not reviewed the way doctrine cards are.';
+    }).catch(function () {
+      idx.loading = null;
+      el('gfDecResult').textContent = 'The decision index could not be loaded. Refresh the page to try again.';
+      throw new Error('index');
+    });
+    return idx.loading;
+  }
+  function parseQuery(q) {
+    q = q.toLowerCase().replace(/[‐-–]/g, '-').trim();
+    var cites = [], m, re = /\b(?:252|52)\.\d{3}-\d{1,4}\b|\b\d{1,3}\.\d{3,4}(?:-\d{1,4})?(?:\([a-z0-9]{1,4}\))*/g;
+    while ((m = re.exec(q))) cites.push(m[0]);
+    var rest = q.replace(re, ' ');
+    var words = rest.split(/[^a-z0-9.-]+/).filter(function (w) { return w && w.length > 1 && !STOP[w]; });
+    var phrase = rest.replace(/[^a-z0-9 -]+/g, ' ').replace(/\s+/g, ' ').trim();
+    var altCites = [], altPhrases = [];
+    idx.aliases.forEach(function (al) {
+      var hitCite = al.cites.some(function (c) { return cites.indexOf(c.toLowerCase()) > -1; });
+      var hitPhrase = phrase && al.terms.some(function (t) { return new RegExp('(^|[^a-z0-9])' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '($|[^a-z0-9])').test(phrase) || (phrase.length > 6 && t.indexOf(phrase) === 0); });
+      if (hitCite) al.terms.forEach(function (t) { altPhrases.push(t); });
+      if (hitPhrase) { al.cites.forEach(function (c) { altCites.push(c.toLowerCase()); }); al.terms.forEach(function (t) { altPhrases.push(t); }); }
+    });
+    return { cites: cites, words: words, phrase: phrase, altCites: altCites, altPhrases: altPhrases };
+  }
+  function citeHit(r, c) {
+    var n = 0;
+    r._cites.forEach(function (k, i) { if (k === c || k.indexOf(c + '(') === 0 || (c.indexOf('(') < 0 && k.indexOf(c + '-') === 0 && /^\d{1,2}\.\d{3}$/.test(c))) n += r.c[i].n; });
+    return n;
+  }
+  function wre(w) { return new RegExp('(^|[^a-z0-9])' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')); }
+  function hasWord(text, w) { return (pq_cache[w] || (pq_cache[w] = wre(w))).test(text); }
+  var pq_cache = {};
+  function scoreRec(r, pq) {
+    var score = 0, matched = [];
+    var i;
+    for (i = 0; i < pq.cites.length; i++) {
+      var n = citeHit(r, pq.cites[i]);
+      var inText = hasWord(r._text, pq.cites[i]);
+      if (!n && !inText) {
+        var viaPhrase = pq.altPhrases.some(function (t) { return hasWord(r._text, t); });
+        if (!viaPhrase) return null;
+        score += 2;
+      } else { score += 5 + Math.min(n, 10); matched.push(pq.cites[i]); }
+    }
+    if (pq.words.length) {
+      var allWords = pq.words.every(function (w) { return hasWord(r._text, w); });
+      var altHit = 0;
+      pq.altCites.forEach(function (c) { var n2 = citeHit(r, c); if (n2) { altHit += n2; matched.push(c); } });
+      if (!allWords && !altHit) return null;
+      if (allWords) score += 3 + (pq.phrase && hasWord(r._text, pq.phrase) ? 4 : 0) + (pq.words.every(function (w) { return hasWord((r.g || '').toLowerCase(), w); }) ? 3 : 0);
+      if (altHit) score += 5 + Math.min(altHit, 10);
+    }
+    return { r: r, score: score, matched: matched };
+  }
+  function mark(text, needles) {
+    var out = esc(text);
+    needles.filter(function (n) { return n && n.length > 1; }).sort(function (a, b) { return b.length - a.length; }).forEach(function (n) {
+      var e = esc(n).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      out = out.replace(new RegExp('(^|[^A-Za-z0-9>])(' + e + ')(?![^<]*>)', 'gi'), '$1<mark>$2</mark>');
+    });
+    return out;
+  }
+  function digestItems(g) {
+    if (!g) return [];
+    var parts = g.split(/\s(?=\d{1,2}\.\s+[A-Z])/);
+    return parts.map(function (p) { return p.trim(); }).filter(Boolean);
+  }
+  function renderDecSearch() {
+    if (!idx.loaded) return;
+    var q = state.s.trim();
+    var list = el('gfDecList'), more = el('gfDecMore');
+    if (!q) {
+      el('gfDecResult').textContent = '';
+      more.hidden = true;
+      list.innerHTML = '<li class="gf-empty gf-dsearch-hint">Type a clause or FAR section such as <code>52.217-8</code> or <code>15.404-1</code>, or plain words such as <code>option to extend services</code> or <code>late quotation</code>. Clause numbers also match their titles, so a search for the number finds decisions that discuss the clause by name.</li>';
+      return;
+    }
+    var pq = parseQuery(q);
+    if (!pq.cites.length && !pq.words.length) { list.innerHTML = ''; el('gfDecResult').textContent = ''; more.hidden = true; return; }
+    var hits = [];
+    idx.recs.forEach(function (r) {
+      if (state.dout === 'sus' && !isSus(r.o)) return;
+      if (state.dout === 'gov' && !(r.o === 'denied' || r.o === 'dismissed' || r.o === 'denied-in-part')) return;
+      var h = scoreRec(r, pq); if (h) hits.push(h);
+    });
+    hits.sort(function (a, b) { return b.score - a.score || (a.r.d < b.r.d ? 1 : -1); });
+    el('gfDecResult').innerHTML = '<strong>' + hits.length + '</strong> of ' + idx.recs.length + ' indexed decisions match';
+    var needles = pq.cites.concat(pq.words, pq.altPhrases, pq.altCites);
+    list.innerHTML = hits.length ? hits.slice(0, idx.shown).map(function (h) {
+      var r = h.r;
+      var items = digestItems(r.g);
+      var best = items.filter(function (it) { var l = it.toLowerCase(); return needles.some(function (n) { return n.length > 1 && hasWord(l, n); }); })[0];
+      var snipKey = Object.keys(r.s || {}).filter(function (k) { return needles.indexOf(k.toLowerCase()) > -1; })[0];
+      var lead = best || (snipKey ? r.s[snipKey] : items[0] || r.r || '');
+      var cites = (r.c || []).filter(function (c) { var k = c.k.replace(/^(RFO|DFARS|PGI) /, '').toLowerCase(); return needles.some(function (n) { return k === n || k.indexOf(n + '(') === 0 || k.indexOf(n + '-') === 0; }); });
+      var cards = data.decisions.filter(function (d) { return d.url.toLowerCase().indexOf('/products/' + r.i) > -1; })[0];
+      var cardLinks = cards ? (cards.mappedCards || []).map(function (id) {
+        var c = data.cards.filter(function (x) { return x.id === id; })[0];
+        return c ? '<a href="' + cardHref(c.id) + '" data-card="' + esc(c.id) + '">Card: ' + esc(c.title) + '</a>' : '';
+      }).join('') : '';
+      var snipBlock = (snipKey && best) ? '<p><strong>Where it cites ' + esc(snipKey) + ':</strong> ' + mark(r.s[snipKey], needles) + '</p>' : '';
+      return '<li><div class="gf-feed-head"><h3 class="gf-feed-name">' + esc(r.n) + '</h3><span class="gf-outcome gf-outcome--' + esc(r.o) + '">' + esc(IDX_OUT[r.o] || r.o) + '</span></div>' +
+        '<div class="gf-feed-meta">' + esc(r.b) + ' &middot; ' + esc(fmtDate(r.d)) + (r.a ? ' &middot; ' + esc(r.a) : '') + '</div>' +
+        '<p>' + mark(lead, needles) + '</p>' + snipBlock +
+        (cites.length ? '<div class="gf-hit-cites">' + cites.map(function (c) { return '<span>Cites <code>' + esc(c.k) + '</code> ' + c.n + (c.n === 1 ? ' time' : ' times') + '</span>'; }).join('') + '</div>' : '') +
+        (r.g ? '<details><summary>Full digest</summary><div class="gf-digest">' + items.map(function (it) { return '<p>' + mark(it, needles) + '</p>'; }).join('') + (r.r ? '<p><em>' + esc(r.r) + '</em></p>' : '') + '</div></details>' : '') +
+        '<div class="gf-feed-links"><a href="https://www.gao.gov/products/' + esc(r.i) + '" rel="noopener" target="_blank">Read the decision on gao.gov<span class="gf-sr"> (opens in a new tab)</span></a>' + cardLinks + '</div></li>';
+    }).join('') : '<li class="gf-empty">No indexed decisions match. Try the clause or section number alone, or fewer words.</li>';
+    more.hidden = hits.length <= idx.shown;
+  }
+
   // ---- master render ----
   function render(focusDetail) {
     var cardsView = el('gfCardsView'), recentView = el('gfRecentView');
     var isRecent = state.view === 'recent' && !state.card;
-    cardsView.hidden = isRecent;
+    var isSearch = state.view === 'search' && !state.card;
+    var cur = isRecent ? 'recent' : isSearch ? 'search' : 'cards';
+    cardsView.hidden = isRecent || isSearch;
     recentView.hidden = !isRecent;
-    root.querySelectorAll('.gf-view').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === (isRecent ? 'recent' : 'cards'))); });
+    el('gfSearchView').hidden = !isSearch;
+    root.querySelectorAll('.gf-view').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-view') === cur)); });
     el('gfSearch').value = state.q;
     root.querySelectorAll('.gf-lens button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-lens') === state.lens)); });
     renderSelects();
@@ -626,6 +797,7 @@
       renderGrid();
     }
     if (isRecent) renderFeed();
+    if (isSearch) { el('gfDecSearch').value = state.s; el('gfDecOutcome').value = state.dout; loadIndex().then(renderDecSearch); }
   }
 
   function openCard(id, push) {
@@ -658,11 +830,20 @@
     if (lens) { state.lens = lens.getAttribute('data-lens'); writeHash(false); render(); return; }
     var view = t.closest && t.closest('.gf-view');
     if (view) { state.view = view.getAttribute('data-view'); state.card = ''; writeHash(false); render(); return; }
+    var ds = t.closest && t.closest('[data-dsearch]');
+    if (ds) { state.view = 'search'; state.s = ds.getAttribute('data-dsearch'); state.card = ''; writeHash(true); render(); el('gfDecSearch').focus(); return; }
+    if (t.id === 'gfDecMore') { idx.shown += 25; renderDecSearch(); return; }
     if (t.id === 'gfBack') { closeCard(); return; }
     if (t.id === 'gfPrint') { window.print(); return; }
     if (t.id === 'gfReset') { state.concept = 'all'; state.topic = 'all'; state.prec = 'all'; state.lens = 'all'; state.q = ''; writeHash(false); render(); return; }
   });
   el('gfSearch').addEventListener('input', function () { state.q = this.value; writeHash(false); renderRail(); renderGrid(); });
+  var decTimer = null;
+  el('gfDecSearch').addEventListener('input', function () {
+    state.s = this.value; writeHash(false);
+    clearTimeout(decTimer); decTimer = setTimeout(function () { idx.shown = 25; loadIndex().then(renderDecSearch); }, 180);
+  });
+  el('gfDecOutcome').addEventListener('change', function () { state.dout = this.value; writeHash(false); idx.shown = 25; renderDecSearch(); });
   el('gfTopic').addEventListener('change', function () { state.topic = this.value; writeHash(false); render(); });
   el('gfPrecedent').addEventListener('change', function () { state.prec = this.value; writeHash(false); render(); });
   el('gfFeedConcept').addEventListener('change', function () { state.fconcept = this.value; writeHash(false); renderFeed(); });
