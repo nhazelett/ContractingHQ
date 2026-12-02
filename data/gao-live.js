@@ -1,5 +1,5 @@
 window.KTHQ_GAO_DATA = {
-  "generatedAt": "2026-11-30T20:28:06.344Z",
+  "generatedAt": "2026-12-02T04:52:50.343Z",
   "source": {
     "name": "U.S. Government Accountability Office",
     "rssUrl": "https://www.gao.gov/rss/reportslegal.xml",
@@ -7,10 +7,10 @@ window.KTHQ_GAO_DATA = {
   },
   "note": "Automated KTHQ GAO protest watch. Official synopsis/digest text comes from GAO sources when available. Practitioner notes are deterministic triage prompts, not legal advice.",
   "stats": {
-    "total": 8,
+    "total": 9,
     "latestDecisionDate": "2026-11-24",
     "sustained": 0,
-    "denied": 4,
+    "denied": 5,
     "dismissed": 0,
     "mixed": 4,
     "unclassified": 0,
@@ -23,11 +23,11 @@ window.KTHQ_GAO_DATA = {
       "recentPage": {
         "ok": true,
         "url": "https://www.gao.gov/legal/bid-protests/recent",
-        "parsedOutcomes": 17
+        "parsedOutcomes": 15
       },
       "productPages": {
-        "attempted": 8,
-        "enriched": 8,
+        "attempted": 9,
+        "enriched": 9,
         "blocked": 0
       },
       "legacyCache": {
@@ -86,6 +86,34 @@ window.KTHQ_GAO_DATA = {
         "Evaluation",
         "Solicitation terms",
         "Price / cost"
+      ],
+      "practitionerNote": "Evaluation records need traceable reasoning. The file should show what the evaluators read, why it mattered, and how the same standard was applied across offerors.",
+      "sourceStatus": "product-page",
+      "sourceStatusLabel": "Product page enriched"
+    },
+    {
+      "id": "B-424775",
+      "caseName": "Thomson Reuters Special Services, LLC",
+      "title": "Thomson Reuters Special Services, LLC",
+      "bNumbers": [
+        "B-424775"
+      ],
+      "bNumberText": "B-424775",
+      "link": "https://www.gao.gov/products/b-424775",
+      "publicationDate": "2026-12-01",
+      "decisionDate": "2026-11-19",
+      "displayDate": "Nov 19, 2026",
+      "outcome": "denied",
+      "outcomeLabel": "Denied",
+      "outcomeSource": "GAO product page",
+      "decisionLine": "We deny the protest.",
+      "officialSynopsis": "Thomson Reuters Special Services, LLC (TRSS), the incumbent contractor of McLean, Virginia, protests the issuance of a federal supply schedule (FSS)...",
+      "highlights": "",
+      "digest": "Protest challenging evaluation of the protester's quotation and resulting source selection decision is denied where the evaluation and source selection were reasonable and in accordance with the solicitation.",
+      "tags": [
+        "Evaluation",
+        "Solicitation terms",
+        "Orders / IDIQ"
       ],
       "practitionerNote": "Evaluation records need traceable reasoning. The file should show what the evaluators read, why it mattered, and how the same standard was applied across offerors.",
       "sourceStatus": "product-page",
