@@ -1,6 +1,6 @@
 window.KTHQ_FEDREG_DATA = {
-  "generatedAt": "2026-11-30T20:10:56.004Z",
-  "since": "2025-06-08",
+  "generatedAt": "2026-12-02T04:20:52.607Z",
+  "since": "2025-06-10",
   "source": {
     "name": "Federal Register API",
     "url": "https://www.federalregister.gov/developers/documentation/api/v1",
@@ -16,7 +16,7 @@ window.KTHQ_FEDREG_DATA = {
   "stats": {
     "total": 143,
     "latestPublicationDate": "2026-11-25",
-    "openCommentWindows": 12,
+    "openCommentWindows": 5,
     "rules": 50,
     "byTone": {
       "watch": 27,
