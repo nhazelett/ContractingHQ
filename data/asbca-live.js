@@ -1,5 +1,5 @@
 window.KTHQ_ASBCA_DATA = {
-  "generatedAt": "2026-12-03T09:30:11.153395+00:00",
+  "generatedAt": "2026-12-04T16:29:55.177466+00:00",
   "source": {
     "name": "Armed Services Board of Contract Appeals",
     "decisionsUrl": "https://www.asbca.mil/Decisions/2026/"
@@ -12,10 +12,9 @@ window.KTHQ_ASBCA_DATA = {
     "metadataOnly": 0,
     "outcomes": {
       "dismissed": 13,
+      "procedural": 3,
       "denied": 1,
-      "procedural": 2,
-      "sustained": 1,
-      "settled": 1
+      "sustained": 1
     },
     "sourceStatus": {
       "decisionsPage": {
@@ -24,14 +23,14 @@ window.KTHQ_ASBCA_DATA = {
         "readerUrl": "https://r.jina.ai/http://r.jina.ai/http://https://www.asbca.mil/Decisions/2026/",
         "mode": "reader-markdown",
         "error": "",
-        "linksFound": 243,
+        "linksFound": 244,
         "linksUsed": 18
       }
     }
   },
   "items": [
     {
-      "id": "2026-11-03-tuthbit-sakhour-for-contracting-0",
+      "id": "2026-11-03-tuthbit-sakhour-for-contracting-1",
       "caseName": "Tuthbit Sakhour for Contracting",
       "caseNumberText": "ASBCA No. 64637",
       "caseNumbers": [
@@ -55,7 +54,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-03-l3harris-technologies-inc--2",
+      "id": "2026-11-03-l3harris-technologies-inc--3",
       "caseName": "L3Harris Technologies, Inc.",
       "caseNumberText": "ASBCA No. 64345",
       "caseNumbers": [
@@ -79,7 +78,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-03-dependable-on-site-scan-shred-inc--1",
+      "id": "2026-11-03-dependable-on-site-scan-shred-inc--2",
       "caseName": "Dependable On-Site Scan & Shred Inc.",
       "caseNumberText": "ASBCA No. 64502",
       "caseNumbers": [
@@ -103,7 +102,31 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-30-valiant-integrated-services-llc-3",
+      "id": "2026-11-03-caci-international-inc--0",
+      "caseName": "CACI International, Inc.",
+      "caseNumberText": "ASBCA No. 63663",
+      "caseNumbers": [
+        "ASBCA No. 63663"
+      ],
+      "decisionDate": "2026-11-03",
+      "displayDate": "Nov 3, 2026",
+      "decisionType": "Non-dispositive",
+      "outcome": "procedural",
+      "outcomeLabel": "Motion / partial ruling",
+      "judge": "D'Alessandris",
+      "officialExcerpt": "For the reasons stated above, we grant the government's motion for summary judgment and deny CACI's appeal with regard to Count III of its complaint.",
+      "tags": [
+        "Motions"
+      ],
+      "practitionerPrompt": "This is a motion or partial ruling, not necessarily the final outcome of the appeal. Read the current order and reasoning before applying it.",
+      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/Published%20Version%20PPROTECTIVE%20ORDER%2063663%20CACI%20International%20Inc.%20(D'Alessandris)%2011.3.26%20NonDispDecision.pdf?ver=Xr0QOkPBlBNJ-Rpfwpogeg%3d%3d",
+      "filename": "Published Version PPROTECTIVE ORDER 63663 CACI International Inc. (D'Alessandris) 11.3.26 NonDispDecision.pdf",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-10-30-valiant-integrated-services-llc-4",
       "caseName": "Valiant Integrated Services, LLC",
       "caseNumberText": "ASBCA No. 63808",
       "caseNumbers": [
@@ -125,7 +148,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-30-gilbane-federal-5",
+      "id": "2026-10-30-gilbane-federal-6",
       "caseName": "Gilbane Federal",
       "caseNumberText": "ASBCA Nos. 64404, 64405",
       "caseNumbers": [
@@ -150,7 +173,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-30-cuebid-technologies-inc--4",
+      "id": "2026-10-30-cuebid-technologies-inc--5",
       "caseName": "CueBid Technologies Inc.",
       "caseNumberText": "ASBCA No. 64695",
       "caseNumbers": [
@@ -175,7 +198,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-28-novel-construction-llc-7",
+      "id": "2026-10-28-novel-construction-llc-8",
       "caseName": "Novel Construction, LLC",
       "caseNumberText": "ASBCA No. 64396",
       "caseNumbers": [
@@ -197,7 +220,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-28-flynn-afghanistan-construction-6",
+      "id": "2026-10-28-flynn-afghanistan-construction-7",
       "caseName": "Flynn Afghanistan Construction",
       "caseNumberText": "ASBCA No. 63981",
       "caseNumbers": [
@@ -221,7 +244,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-27-naseem-al-madena-company-for-general-co--8",
+      "id": "2026-10-27-naseem-al-madena-company-for-general-co--9",
       "caseName": "Naseem Al Madena Company for General Co.",
       "caseNumberText": "ASBCA No. 64607",
       "caseNumbers": [
@@ -245,7 +268,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-26-aerokool-aviation-corporation-9",
+      "id": "2026-10-26-aerokool-aviation-corporation-10",
       "caseName": "AeroKool Aviation Corporation",
       "caseNumberText": "ASBCA Nos. 63812, 63813, 63814",
       "caseNumbers": [
@@ -271,7 +294,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-23-sweet-star-10",
+      "id": "2026-10-23-sweet-star-11",
       "caseName": "Sweet Star",
       "caseNumberText": "ASBCA No. 64505",
       "caseNumbers": [
@@ -295,7 +318,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-23-gsina-pacific-jv-ii-llc-11",
+      "id": "2026-10-23-gsina-pacific-jv-ii-llc-12",
       "caseName": "GSINA-Pacific JV II LLC",
       "caseNumberText": "ASBCA No. 64129",
       "caseNumbers": [
@@ -317,7 +340,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-22-texas-global-distribution-llc-13",
+      "id": "2026-10-22-texas-global-distribution-llc-14",
       "caseName": "Texas Global Distribution LLC",
       "caseNumberText": "ASBCA No. 64333",
       "caseNumbers": [
@@ -339,7 +362,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-22-stonewin-international-llc-14",
+      "id": "2026-10-22-stonewin-international-llc-15",
       "caseName": "Stonewin International LLC",
       "caseNumberText": "ASBCA No. 64384",
       "caseNumbers": [
@@ -363,7 +386,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-22-relyant-global-llc-12",
+      "id": "2026-10-22-relyant-global-llc-13",
       "caseName": "Relyant Global LLC",
       "caseNumberText": "ASBCA No. 64299",
       "caseNumbers": [
@@ -387,7 +410,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-22-granite-construction-company-15",
+      "id": "2026-10-22-granite-construction-company-16",
       "caseName": "Granite Construction Company",
       "caseNumberText": "ASBCA Nos. 63880, 63881",
       "caseNumbers": [
@@ -410,7 +433,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-21-california-department-of-rehabilitation-16",
+      "id": "2026-10-21-california-department-of-rehabilitation-17",
       "caseName": "California Department of Rehabilitation",
       "caseNumberText": "ASBCA Nos. 63936, 63937",
       "caseNumbers": [
@@ -430,31 +453,6 @@ window.KTHQ_ASBCA_DATA = {
       "practitionerPrompt": "Settlement dismissals are final off-ramps. Confirm authority to settle, make release language clear, and document why the appeal can be dismissed.",
       "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=g7NOGf-0QbY%3d&portalid=143",
       "filename": "LinkClick.aspx",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-10-16-sacyr-construccion-sa-17",
-      "caseName": "Sacyr Construccion, SA",
-      "caseNumberText": "ASBCA No. 63915",
-      "caseNumbers": [
-        "ASBCA No. 63915"
-      ],
-      "decisionDate": "2026-10-16",
-      "displayDate": "Oct 16, 2026",
-      "decisionType": "Consent judgment",
-      "outcome": "settled",
-      "outcomeLabel": "Settled",
-      "judge": "Sweet",
-      "officialExcerpt": "It is the Board's decision, pursuant to 41 U.S.C. \u00a7\u00a7 7105(e), 7108(b), and the parties' stipulation and agreement, that the appeal is sustained. In the nature of a consent judgment, the Board makes a monetary award to appellant in the amount of $2,300,000. This amount is inclusive of Contract Disputes Act interest. No further interest shall be paid.",
-      "tags": [
-        "Settlement",
-        "CDA process"
-      ],
-      "practitionerPrompt": "Consent judgments are a practical off-ramp. Use them when exposure is clear and the negotiated number is better than continued litigation.",
-      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/63915%20Sacyr%20Construccion%2010.16.26.pdf?ver=7515vKJWNwKmEEPnTxnjiA%3d%3d",
-      "filename": "63915 Sacyr Construccion 10.16.26.pdf",
       "sourceStatus": "reader-extracted",
       "sourceStatusLabel": "ASBCA PDF text extracted",
       "sourceError": ""
