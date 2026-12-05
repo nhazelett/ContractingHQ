@@ -1,6 +1,6 @@
 window.KTHQ_FEDREG_DATA = {
-  "generatedAt": "2026-12-04T15:53:29.641Z",
-  "since": "2025-06-12",
+  "generatedAt": "2026-12-05T16:18:32.175Z",
+  "since": "2025-06-13",
   "source": {
     "name": "Federal Register API",
     "url": "https://www.federalregister.gov/developers/documentation/api/v1",
@@ -14,12 +14,12 @@ window.KTHQ_FEDREG_DATA = {
   },
   "note": "Automated KTHQ rulemaking watch. Practitioner notes are deterministic triage guidance based on document type and topic; they are not legal advice.",
   "stats": {
-    "total": 143,
+    "total": 140,
     "latestPublicationDate": "2026-11-25",
     "openCommentWindows": 5,
-    "rules": 50,
+    "rules": 47,
     "byTone": {
-      "watch": 27,
+      "watch": 24,
       "monitor": 90,
       "action": 26
     }
@@ -5034,124 +5034,6 @@ window.KTHQ_FEDREG_DATA = {
       ],
       "htmlUrl": "https://www.federalregister.gov/documents/2025/06/16/2025-11060/submission-for-omb-review-termination-settlement-proposal-forms-sfs-1435-1440",
       "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2025-06-16/pdf/2025-11060.pdf",
-      "sourceQuery": "Federal Acquisition Regulation keyword feed"
-    },
-    {
-      "id": "2025-10611",
-      "documentNumber": "2025-10611",
-      "title": "Federal Acquisition Regulation: Protests of Orders Under Certain Multiple-Award Contracts",
-      "shortTitle": "Federal Acquisition Regulation: Protests of Orders Under Certain Multiple-Award Contracts",
-      "system": "FAR",
-      "stage": "Proposed rule",
-      "topic": "Acquisition policy",
-      "actionLevel": "Review",
-      "actionTone": "watch",
-      "practitionerNote": "This is proposed rulemaking, not a current requirement. Keep it on your radar for the final rule.",
-      "nextSteps": [
-        "Check the comment due date",
-        "Skim the affected FAR/DFARS parts",
-        "Flag it for policy or leadership if it touches your buying lane"
-      ],
-      "type": "Proposed Rule",
-      "publicationDate": "2025-06-12",
-      "effectiveDate": "",
-      "commentsCloseDate": "",
-      "datesText": "The proposed rule published on January 15, 2025, at 90 FR 3761, is withdrawn as of June 12, 2025.",
-      "actionText": "Proposed rule; withdrawal.",
-      "summary": "OFPP, DoD, GSA, and NASA (collectively referred to as the Federal Acquisition Regulatory Council, or FAR Council) are withdrawing the proposed rule to amend the Federal Acquisition Regulation (FAR) titled: Protests of Orders Under Certain Multiple-Award Contracts.",
-      "citation": "90 FR 24774",
-      "regulationIds": [
-        "9000-AO76"
-      ],
-      "cfrReferences": "48 CFR part 16",
-      "agencies": [
-        "Management and Budget Office",
-        "Federal Procurement Policy Office",
-        "Defense Department",
-        "Energy Department",
-        "General Services Administration",
-        "National Aeronautics and Space Administration"
-      ],
-      "htmlUrl": "https://www.federalregister.gov/documents/2025/06/12/2025-10611/federal-acquisition-regulation-protests-of-orders-under-certain-multiple-award-contracts",
-      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2025-06-12/pdf/2025-10611.pdf",
-      "sourceQuery": "Federal Acquisition Regulation keyword feed"
-    },
-    {
-      "id": "2025-10609",
-      "documentNumber": "2025-10609",
-      "title": "Federal Acquisition Regulation: Small Business Innovation Research and Technology Transfer Programs",
-      "shortTitle": "Federal Acquisition Regulation: Small Business Innovation Research and Technology Transfer Programs",
-      "system": "FAR",
-      "stage": "Proposed rule",
-      "topic": "Small business",
-      "actionLevel": "Review",
-      "actionTone": "watch",
-      "practitionerNote": "This is proposed rulemaking, not a current requirement. Keep it on your radar for the final rule.",
-      "nextSteps": [
-        "Check the comment due date",
-        "Skim the affected FAR/DFARS parts",
-        "Flag it for policy or leadership if it touches your buying lane"
-      ],
-      "type": "Proposed Rule",
-      "publicationDate": "2025-06-12",
-      "effectiveDate": "",
-      "commentsCloseDate": "",
-      "datesText": "The proposed rule published on April 7, 2023, at 88 FR 20822, is withdrawn as of June 12, 2025.",
-      "actionText": "Proposed rule; withdrawal.",
-      "summary": "OFPP, DoD, GSA, and NASA (collectively referred to as the Federal Acquisition Regulatory Council, or FAR Council) are withdrawing the proposed rule to amend the Federal Acquisition Regulation (FAR) titled: Small Business Innovation Research and Technology Transfer. The FAR Council will re-evaluate implementation following the finalization of the Revolutionary FAR Overhaul initiative. Accordingly, this proposed rule is withdrawn, and the FAR case is closed.",
-      "citation": "90 FR 24774",
-      "regulationIds": [
-        "9000-AO12"
-      ],
-      "cfrReferences": "48 CFR part 2, 48 CFR part 4, 48 CFR part 6, 48 CFR part 27, 48 CFR part 52",
-      "agencies": [
-        "Management and Budget Office",
-        "Federal Procurement Policy Office",
-        "Defense Department",
-        "General Services Administration",
-        "National Aeronautics and Space Administration"
-      ],
-      "htmlUrl": "https://www.federalregister.gov/documents/2025/06/12/2025-10609/federal-acquisition-regulation-small-business-innovation-research-and-technology-transfer-programs",
-      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2025-06-12/pdf/2025-10609.pdf",
-      "sourceQuery": "Federal Acquisition Regulation keyword feed"
-    },
-    {
-      "id": "2025-10610",
-      "documentNumber": "2025-10610",
-      "title": "Federal Acquisition Regulation: Small Business Participation on Certain Multiple-Award Contracts",
-      "shortTitle": "Federal Acquisition Regulation: Small Business Participation on Certain Multiple-Award Contracts",
-      "system": "FAR",
-      "stage": "Proposed rule",
-      "topic": "Small business",
-      "actionLevel": "Review",
-      "actionTone": "watch",
-      "practitionerNote": "This is proposed rulemaking, not a current requirement. Keep it on your radar for the final rule.",
-      "nextSteps": [
-        "Check the comment due date",
-        "Skim the affected FAR/DFARS parts",
-        "Flag it for policy or leadership if it touches your buying lane"
-      ],
-      "type": "Proposed Rule",
-      "publicationDate": "2025-06-12",
-      "effectiveDate": "",
-      "commentsCloseDate": "",
-      "datesText": "The proposed rule published on January 15, 2025, at 90 FR 3753, is withdrawn as of June 12, 2025.",
-      "actionText": "Proposed rule; withdrawal.",
-      "summary": "OFPP, DoD, GSA, and NASA (collectively referred to as the Federal Acquisition Regulatory Council, or FAR Council) are withdrawing the proposed rule to amend the Federal Acquisition Regulation (FAR) titled: Small Business Participation on Certain Multiple-Award Contracts.",
-      "citation": "90 FR 24773",
-      "regulationIds": [
-        "9000-AO59"
-      ],
-      "cfrReferences": "48 CFR part 1, 48 CFR part 7, 48 CFR part 12, 48 CFR part 16, 48 CFR part 19, 48 CFR part 52",
-      "agencies": [
-        "Management and Budget Office",
-        "Federal Procurement Policy Office",
-        "Defense Department",
-        "General Services Administration",
-        "National Aeronautics and Space Administration"
-      ],
-      "htmlUrl": "https://www.federalregister.gov/documents/2025/06/12/2025-10610/federal-acquisition-regulation-small-business-participation-on-certain-multiple-award-contracts",
-      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2025-06-12/pdf/2025-10610.pdf",
       "sourceQuery": "Federal Acquisition Regulation keyword feed"
     }
   ]
