@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evaluation Board | KTHQ</title>
+<style>
+:root{
+  --navy:#0f2347; --deep:#071631; --blue:#4a9eff; --blue-ink:#1f5fae; --brass:#c9a227; --brass-ink:#8a6d10;
+  --paper:#f3f6fa; --sheet:#ffffff; --line:#d5deea; --line-strong:#b4c3d6; --ink:#16233a; --muted:#5b6b82;
+  --s-out:#cfe0ff; --s-good:#e3d6f7; --s-acc:#d3efd8; --s-marg:#fff1bf; --s-unacc:#f8d0cc;
+  --t-str:#2e8b57; --t-sstr:#137a7a; --t-weak:#c9a227; --t-sweak:#d9771f; --t-def:#c0392b; --t-unc:#7a8699;
+  --warn-bg:#fff3e2; --warn-ink:#8a4b00; --ok-ink:#1e6b3a;
+  --head:"Bahnschrift","Rajdhani","DIN Alternate","Arial Narrow",system-ui,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--body);font-size:15px;line-height:1.5;color:var(--ink);background:var(--paper)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+
+/* ---------- rail ---------- */
+.rail{background:var(--deep);color:#dbe6f5;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow:auto}
+.brand{padding:22px 22px 18px;border-bottom:1px solid rgba(255,255,255,.08)}
+.brand .mark{font-family:var(--head);font-weight:700;font-size:26px;letter-spacing:2px;color:var(--blue);line-height:1}
+.brand .mark span{color:var(--brass)}
+.brand .tool{font-family:var(--head);font-size:17px;color:#fff;margin-top:6px;letter-spacing:.3px}
+.brand .who{font-size:12.5px;color:#9fb2cc;margin-top:4px}
+.steps{list-style:none;margin:0;padding:14px 0;counter-reset:step}
+.steps li{margin:0}
+.steps button{all:unset;box-sizing:border-box;display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:10px;width:100%;padding:11px 22px;cursor:pointer;color:#c3d2e6;border-left:3px solid transparent}
+.steps button:hover{background:rgba(74,158,255,.08);color:#fff}
+.steps button[aria-current="step"]{background:rgba(74,158,255,.14);color:#fff;border-left-color:var(--brass)}
+.steps .n{font-family:var(--head);font-size:18px;color:var(--blue);text-align:right}
+.steps button[aria-current="step"] .n{color:var(--brass)}
+.steps .lbl{font-size:14.5px}
+.steps .flag{font-size:11.5px;background:rgba(217,119,31,.22);color:#ffc98f;padding:1px 7px;border-radius:9px}
+.steps .flag.ok{background:rgba(46,139,87,.25);color:#9fe0b8}
+.rail-foot{margin-top:auto;padding:16px 22px 22px;border-top:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#8ea3bf}
+.rail-foot button{all:unset;cursor:pointer;color:#c3d2e6;display:block;padding:4px 0}
+.rail-foot button:hover{color:#fff;text-decoration:underline}
+.rail-foot p{margin:10px 0 0}
+
+/* ---------- top bar ---------- */
+.main{min-width:0;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding:14px 32px;background:var(--sheet);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar .proj{font-family:var(--head);font-size:19px;color:var(--navy);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar .proj small{font-family:var(--body);font-size:13px;color:var(--muted);margin-left:10px}
+.bar .spacer{flex:1}
+.dirty{font-size:12.5px;color:var(--warn-ink)}
+.btn{border:1px solid var(--line-strong);background:var(--sheet);padding:7px 14px;border-radius:6px;cursor:pointer;font-size:14px;color:var(--navy);white-space:nowrap}
+.btn:hover{border-color:var(--navy)}
+.btn.primary{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.primary:hover{background:#17336a}
+.btn.quiet{border-color:transparent;background:transparent;color:var(--blue-ink)}
+.btn.quiet:hover{text-decoration:underline}
+.btn.danger{color:#a3271b}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- content ---------- */
+.content{padding:28px 32px 80px;max-width:1240px;width:100%}
+h1.step-title{font-family:var(--head);font-weight:600;font-size:30px;color:var(--navy);margin:0 0 4px;letter-spacing:.2px}
+.lede{margin:0 0 24px;color:var(--muted);max-width:72ch}
+h2.sec{font-family:var(--head);font-weight:600;font-size:20px;color:var(--navy);margin:32px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--brass);display:inline-block}
+h3.sub{font-family:var(--head);font-weight:600;font-size:17px;color:var(--navy);margin:20px 0 8px}
+.hint{font-size:13px;color:var(--muted)}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:20px 22px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 22px}
+.field{display:flex;flex-direction:column;gap:4px}
+.field.span2{grid-column:span 2}
+.field.span3{grid-column:1 / -1}
+.field label{font-size:13px;font-weight:600;color:var(--navy)}
+.field .hint{margin-top:-2px}
+input[type=text],input[type=number],select,textarea{border:1px solid var(--line-strong);border-radius:4px;padding:7px 9px;background:#fff;width:100%}
+textarea{resize:vertical;min-height:72px}
+input[readonly],textarea[readonly],select:disabled{background:#f1f4f8;color:var(--muted)}
+
+/* tables */
+table.t{width:100%;border-collapse:collapse;background:var(--sheet);font-size:14px}
+table.t th{text-align:left;font-weight:600;color:var(--navy);background:#e8eff8;border-bottom:2px solid var(--navy);padding:8px 10px;font-size:13px;vertical-align:bottom}
+table.t td{border-bottom:1px solid var(--line);padding:7px 10px;vertical-align:top}
+table.t td.num{text-align:right;font-variant-numeric:tabular-nums}
+table.t input,table.t select{padding:5px 7px}
+.rowtools{white-space:nowrap;text-align:right}
+
+/* segmented control */
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;background:#fff}
+.seg button{border:0;border-right:1px solid var(--line);background:#fff;padding:6px 12px;cursor:pointer;font-size:13.5px}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--navy);color:#fff}
+.seg.types button[aria-pressed="true"][data-v="Strength"]{background:var(--t-str)}
+.seg.types button[aria-pressed="true"][data-v="Significant strength"]{background:var(--t-sstr)}
+.seg.types button[aria-pressed="true"][data-v="Weakness"]{background:#a88611}
+.seg.types button[aria-pressed="true"][data-v="Significant weakness"]{background:var(--t-sweak)}
+.seg.types button[aria-pressed="true"][data-v="Deficiency"]{background:var(--t-def)}
+.seg.types button[aria-pressed="true"][data-v="Uncertainty"]{background:var(--t-unc)}
+.typedef{font-size:13px;color:var(--muted);margin-top:6px;min-height:20px;max-width:90ch}
+
+/* ledger of findings */
+.ledger{list-style:none;margin:0;padding:0;background:var(--sheet);border:1px solid var(--line);border-radius:4px}
+.ledger li{display:grid;grid-template-columns:6px 92px 1fr auto;gap:0 14px;border-bottom:1px solid var(--line)}
+.ledger li:last-child{border-bottom:0}
+.ledger .stripe{background:var(--t-unc)}
+.ledger .id{padding:12px 0;font-family:var(--head);font-size:15px;color:var(--navy)}
+.ledger .id small{display:block;font-family:var(--body);font-size:12px;color:var(--muted)}
+.ledger .body{padding:11px 0;min-width:0}
+.ledger .meta{font-size:12.5px;color:var(--muted);margin-bottom:3px}
+.ledger .meta b{color:var(--ink);font-weight:600}
+.ledger .txt{margin:0}
+.ledger .imp{margin:4px 0 0;font-size:14px;color:#33445f}
+.ledger .imp::before{content:"Impact: ";font-weight:600;color:var(--navy)}
+.ledger .tools{padding:10px 12px 10px 0;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.typepill{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;color:#fff}
+.chk{font-size:12.5px}
+.chk.ok{color:var(--ok-ink);font-weight:600}
+.chk.bad{background:var(--warn-bg);color:var(--warn-ink);padding:2px 8px;border-radius:4px;display:inline-block}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin:6px 0 12px}
+.filters .field{min-width:170px}
+.empty{padding:28px;text-align:center;color:var(--muted);background:var(--sheet);border:1px dashed var(--line-strong);border-radius:4px}
+
+/* board matrix */
+.matrix{border-collapse:separate;border-spacing:6px;margin:-6px}
+.matrix th{font-family:var(--head);font-weight:600;color:var(--navy);font-size:14.5px;text-align:left;padding:4px 6px;vertical-align:bottom;width:148px;max-width:148px}
+.matrix td{height:1px}
+.matrix th.off{text-align:right;padding-right:10px;width:auto;max-width:190px;vertical-align:middle}
+.matrix td{padding:0}
+.cell{all:unset;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:4px;width:148px;min-height:80px;height:100%;padding:8px 10px;border:1px solid var(--line-strong);border-radius:4px;background:#fff;cursor:pointer}
+.cell:hover{border-color:var(--navy)}
+.cell[aria-pressed="true"]{outline:3px solid var(--navy);outline-offset:1px}
+.cell .r{font-family:var(--head);font-size:17px;color:var(--navy);line-height:1.15}
+.cell .k{font-size:12px;color:var(--navy);font-weight:600}
+.cell .r.none{font-family:var(--body);font-size:13.5px;color:var(--muted);font-style:italic}
+.cell .c{font-size:12px;color:#33445f}
+.cell .c .open{color:var(--warn-ink);font-weight:600}
+.rate-Outstanding{background:var(--s-out)!important}
+.rate-Good{background:var(--s-good)!important}
+.rate-Acceptable{background:var(--s-acc)!important}
+.rate-Marginal{background:var(--s-marg)!important}
+.rate-Unacceptable{background:var(--s-unacc)!important}
+.matrix-wrap{overflow:auto;padding:6px 0 10px}
+
+.detail{margin-top:22px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,1fr);gap:22px;align-items:start}
+.disp{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.disp textarea{min-height:56px;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{border:1px solid var(--line-strong);background:#fff;border-radius:12px;padding:1px 10px;font-size:12.5px;cursor:pointer}
+.chip:hover{border-color:var(--navy)}
+.checks{list-style:none;margin:10px 0 0;padding:0}
+.checks li{font-size:13.5px;padding:5px 9px;margin-bottom:4px;border-radius:4px;background:var(--warn-bg);color:var(--warn-ink)}
+.checks li.ok{background:#e4f4ea;color:var(--ok-ink);font-weight:600}
+.sticky{position:sticky;top:76px}
+
+.low{background:#d3efd8;font-weight:700}
+.status-award{background:#d3efd8;font-weight:700;padding:2px 8px;border-radius:4px}
+.status-next{background:#dce9fb;color:#1f4f8e;padding:2px 8px;border-radius:4px}
+.status-fail{color:var(--muted);font-style:italic}
+
+/* definitions */
+dl.defs{margin:0;display:grid;grid-template-columns:220px 1fr;background:var(--sheet);border:1px solid var(--line);border-radius:4px}
+dl.defs dt{padding:9px 14px;font-weight:600;color:var(--navy);border-bottom:1px solid var(--line)}
+dl.defs dd{margin:0;padding:9px 14px;border-bottom:1px solid var(--line)}
+dl.defs dd small{display:block;color:var(--muted);font-size:12px}
+
+/* report (screen preview) */
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 1px 0 var(--line);padding:48px 56px;max-width:980px;color:#000;font-family:Calibri,"Segoe UI",Arial,sans-serif;font-size:11pt;line-height:1.4}
+.paper h1{font-size:18pt;margin:0 0 2pt}
+.paper h2{font-size:13pt;margin:18pt 0 6pt;border-bottom:1.5pt solid #000;padding-bottom:2pt;page-break-after:avoid}
+.paper h3{font-size:11.5pt;margin:12pt 0 4pt;page-break-after:avoid}
+.paper .legend{text-align:center;font-weight:700;font-size:9.5pt;letter-spacing:.2px;margin-bottom:14pt}
+.paper table{width:100%;border-collapse:collapse;font-size:10pt;margin:4pt 0 8pt}
+.paper th,.paper td{border:.75pt solid #555;padding:3pt 5pt;text-align:left;vertical-align:top}
+.paper th{background:#eee}
+.paper .meta-t td:first-child{width:28%;font-weight:700;background:#f6f6f6}
+.paper .rt{font-weight:700}
+.paper ul{margin:2pt 0 6pt;padding-left:16pt}
+.paper li{margin-bottom:3pt}
+.paper .ref{color:#333;font-size:9.5pt}
+.paper .grp{font-weight:700;margin-top:4pt}
+.paper .foot-legend{display:none}
+
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:9px 18px;border-radius:6px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* welcome */
+.welcome{max-width:760px}
+.welcome .choices{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:4px;background:#fff;margin-top:18px}
+.welcome .choice{padding:22px;border-right:1px solid var(--line)}
+.welcome .choice:last-child{border-right:0}
+.welcome .choice h3{margin-top:0}
+.welcome .choice p{color:var(--muted);font-size:14px;min-height:66px}
+.welcome .alt{margin-top:16px;font-size:14px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}
+  .rail{position:static;height:auto}
+  .steps{display:flex;overflow:auto;padding:0}
+  .steps button{grid-template-columns:auto auto;padding:10px 14px;border-left:0;border-bottom:3px solid transparent}
+  .steps button[aria-current="step"]{border-bottom-color:var(--brass)}
+  .steps .flag{display:none}
+  .rail-foot{display:none}
+  .content{padding:20px 16px 60px}
+  .bar{padding:10px 16px;flex-wrap:wrap}
+  .grid2,.grid3,.detail,.welcome .choices{grid-template-columns:1fr}
+  .field.span2{grid-column:auto}
+  .welcome .choice{border-right:0;border-bottom:1px solid var(--line)}
+}
+
+/* ---------- print: only the report, plain ---------- */
+@media print{
+  @page{margin:.75in .6in .75in;
+    @top-center{content:"SOURCE SELECTION INFORMATION \2013  SEE FAR 2.101 AND 3.104";font:700 9pt Calibri,Arial,sans-serif;color:#000}
+    @bottom-center{content:"SOURCE SELECTION INFORMATION \2013  SEE FAR 2.101 AND 3.104";font:700 9pt Calibri,Arial,sans-serif;color:#000}
+    @bottom-right{content:"Page " counter(page) " of " counter(pages);font:9pt Calibri,Arial,sans-serif;color:#000}}
+  body{background:#fff}
+  .rail,.bar,.no-print,.toast{display:none!important}
+  .app{display:block}
+  .content{padding:0;max-width:none}
+  .paper{border:0;box-shadow:none;padding:0;max-width:none}
+  .paper .legend,.paper .foot-legend{display:none}
+  .paper .grp,.paper h3{break-after:avoid;page-break-after:avoid}
+  .paper li{break-inside:avoid}
+  .paper th{background:#fff!important}
+  .paper section{page-break-inside:auto}
+  .paper tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="Evaluation steps">
+    <div class="brand">
+      <div class="mark">KT<span>HQ</span></div>
+      <div class="tool">Evaluation Board</div>
+      <div class="who" id="whoLine"></div>
+    </div>
+    <ol class="steps" id="steps"></ol>
+    <div class="rail-foot">
+      <button type="button" data-go="defs">Definitions and rating tables</button>
+      <button type="button" data-go="help">How this works</button>
+      <p>Runs entirely on this computer. Nothing is sent anywhere. Work is kept only in the files you save.</p>
+    </div>
+  </nav>
+  <div class="main">
+    <header class="bar">
+      <div class="proj" id="projName">Evaluation Board</div>
+      <div class="spacer"></div>
+      <span class="dirty" id="dirty" hidden>Unsaved changes</span>
+      <button type="button" class="btn" id="btnOpen">Open file</button>
+      <button type="button" class="btn primary" id="btnSave">Save file</button>
+      <input type="file" id="fileOpen" accept=".json,application/json" hidden>
+      <input type="file" id="fileMerge" accept=".json,application/json" multiple hidden>
+    </header>
+    <main class="content" id="view" tabindex="-1"></main>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+/* ===================== reference data ===================== */
+const PROCESSES=["Subjective tradeoff","VATEP tradeoff","LPTA","HTRO (highest technically rated, fair and reasonable price)","Other"];
+const METHODS=[
+ {k:"t3",label:"Combined technical/risk (SSP Table 3)",rated:true,scale:"tech"},
+ {k:"t2a",label:"Technical rating (SSP Table 2A) + risk (Table 2B)",rated:true,scale:"tech",risk:true},
+ {k:"c1",label:"Acceptable/Unacceptable (SSP Table C-1)",rated:true,scale:"au"},
+ {k:"pp5",label:"Past performance confidence (SSP Table 5)",pp:true},
+ {k:"ppc2",label:"Past performance acceptable/unacceptable (SSP Table C-2)",pp:true},
+ {k:"price",label:"Price/cost (not rated)"},
+ {k:"rollup",label:"Not separately rated (rolls up)"},
+ {k:"other",label:"Other (per Section M)",rated:true,scale:"tech"}
+];
+const M=k=>METHODS.find(m=>m.k===k)||METHODS[0];
+const TECH=["Outstanding","Good","Acceptable","Marginal","Unacceptable"];
+const AU=["Acceptable","Unacceptable"];
+const RISK=["Low","Moderate","High","Unacceptable"];
+const CONF5=["Substantial Confidence","Satisfactory Confidence","Neutral Confidence","Limited Confidence","No Confidence"];
+const RELEV=["Very Relevant","Relevant","Somewhat Relevant","Not Relevant"];
+const QUAL=["Exceptional","Very Good","Satisfactory","Marginal","Unsatisfactory","Mixed","Not rated"];
+const SOURCES=["CPARS","PPQ","Other Government source","Offeror-provided only"];
+const TECHNIQUES=["Comparison of proposed prices","Comparison to prior prices","Comparison to IGCE","Published or catalog prices","Market research","Parametric estimate","Cost analysis","Other"];
+const DISP=["Accepted","Revised","Merged","Not accepted"];
+const TYPES=[
+ {v:"Strength",c:"var(--t-str)",d:"An aspect of an offeror's proposal that has merit or exceeds specified performance or capability requirements in a way that will be advantageous to the Government during contract performance. (DoD SSP sec. 5)"},
+ {v:"Significant strength",c:"var(--t-sstr)",d:"An aspect of an offeror's proposal with appreciable merit, or that exceeds specified performance or capability requirements in a way that will be appreciably advantageous to the Government during contract performance. (DoD SSP sec. 5)"},
+ {v:"Weakness",c:"var(--t-weak)",d:"A flaw in the proposal that increases the risk of unsuccessful contract performance. (FAR 15.001)"},
+ {v:"Significant weakness",c:"var(--t-sweak)",d:"A flaw that appreciably increases the risk of unsuccessful contract performance. (FAR 15.001)"},
+ {v:"Deficiency",c:"var(--t-def)",d:"A material failure of a proposal to meet a Government requirement or a combination of significant weaknesses in a proposal that increases the risk of unsuccessful contract performance to an unacceptable level. (FAR 15.001)"},
+ {v:"Uncertainty",c:"var(--t-unc)",d:"Any aspect of a non-cost/price factor proposal for which the intent of the offer is unclear, such as more than one reasonable interpretation, or inconsistencies that suggest an error, omission or mistake. (DoD SSP sec. 5)"}
+];
+const T=v=>TYPES.find(t=>t.v===v);
+const DEFS=[
+ ["Finding types",TYPES.map(t=>[t.v,t.d.replace(/ \((.*)\)$/,""),t.d.match(/\((.*)\)$/)[1]])],
+ ["Technical rating (DoD SSP Table 2A, condensed)",[
+  ["Outstanding (blue)","Exceptional approach and understanding of the requirements. Contains multiple strengths and/or at least one significant strength."],
+  ["Good (purple)","Thorough approach and understanding of the requirements. Contains at least one strength or significant strength."],
+  ["Acceptable (green)","Adequate approach and understanding of the requirements."],
+  ["Marginal (yellow)","Has not demonstrated an adequate approach and understanding of the requirements."],
+  ["Unacceptable (red)","Does not meet requirements of the solicitation, contains one or more deficiencies, and is unawardable."]]],
+ ["Technical risk (DoD SSP Table 2B, condensed)",[
+  ["Low","May contain weaknesses with low potential to disrupt schedule, increase cost or degrade performance. Normal contractor emphasis and normal Government monitoring will likely overcome any difficulties."],
+  ["Moderate","Contains a significant weakness or combination of weaknesses with moderate potential to disrupt schedule, increase cost or degrade performance. Special contractor emphasis and close Government monitoring will likely overcome difficulties."],
+  ["High","Contains a significant weakness or combination of weaknesses likely to have high potential to disrupt schedule, increase cost or degrade performance. Special contractor emphasis and close Government monitoring are unlikely to overcome difficulties."],
+  ["Unacceptable","Contains a deficiency or a combination of significant weaknesses that causes an unacceptable level of risk of unsuccessful performance."]]],
+ ["Combined technical/risk (DoD SSP Table 3, condensed)",[
+  ["Outstanding (blue)","Exceptional approach and understanding, multiple strengths and/or at least one significant strength, and low risk of unsuccessful performance."],
+  ["Good (purple)","Thorough approach and understanding, at least one strength or significant strength, and low to moderate risk of unsuccessful performance."],
+  ["Acceptable (green)","Meets requirements with an adequate approach and understanding, and risk of unsuccessful performance no worse than moderate."],
+  ["Marginal (yellow)","Has not demonstrated an adequate approach and understanding, and/or risk of unsuccessful performance is high."],
+  ["Unacceptable (red)","Does not meet requirements of the solicitation and is unawardable, and/or risk of unsuccessful performance is unacceptably high."]]],
+ ["Acceptable/Unacceptable (DoD SSP Table C-1)",[
+  ["Acceptable","Proposal meets the requirements of the solicitation."],
+  ["Unacceptable","Proposal does not meet the requirements of the solicitation."]]],
+ ["Past performance relevancy (DoD SSP Table 4)",[
+  ["Very Relevant","Essentially the same scope and magnitude of effort and complexities this solicitation requires."],
+  ["Relevant","Similar scope and magnitude of effort and complexities this solicitation requires."],
+  ["Somewhat Relevant","Some of the scope and magnitude of effort and complexities this solicitation requires."],
+  ["Not Relevant","Little or none of the scope and magnitude of effort and complexities this solicitation requires."]]],
+ ["Performance confidence (DoD SSP Table 5, condensed)",[
+  ["Substantial Confidence","Based on the offeror's recent/relevant performance record, the Government has a high expectation that the offeror will successfully perform the required effort."],
+  ["Satisfactory Confidence","Based on the offeror's recent/relevant performance record, the Government has a reasonable expectation that the offeror will successfully perform the required effort."],
+  ["Neutral Confidence","No recent/relevant performance record is available, or the record is so sparse that no meaningful confidence assessment can be assigned. The offeror may not be evaluated favorably or unfavorably on past performance."],
+  ["Limited Confidence","Based on the offeror's recent/relevant performance record, the Government has a low expectation that the offeror will successfully perform the required effort."],
+  ["No Confidence","Based on the offeror's recent/relevant performance record, the Government has no expectation that the offeror will be able to successfully perform the required effort."]]],
+ ["Past performance under LPTA (DoD SSP Table C-2, condensed)",[
+  ["Acceptable","Based on the offeror's performance record, the Government has a reasonable expectation that the offeror will successfully perform the required effort, or the offeror's performance record is unknown."],
+  ["Unacceptable","Based on the offeror's performance record, the Government does not have a reasonable expectation that the offeror will be able to successfully perform the required effort."]]]
+];
+const LEGEND="SOURCE SELECTION INFORMATION – SEE FAR 2.101 AND 3.104";
+
+/* ===================== state ===================== */
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+function blank(){return{app:"kthq-evaluation-board",version:1,mode:"co",evaluator:"",
+  meta:{sol:"",title:"",process:"",basis:"",recency:""},offerors:[],factors:[],findings:[],ratings:{},ppRefs:[],ppConf:{},price:{},htro:{}};}
+let S=null, step="welcome", dirty=false, sel=null, editId=null, draftType="Strength";
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nl=v=>esc(v).replace(/\n/g,"<br>");
+const opt=(list,val,ph)=>(ph!==undefined?`<option value="">${esc(ph)}</option>`:"")+list.map(o=>{const v=typeof o==="string"?o:o.v,l=typeof o==="string"?o:o.l;return`<option value="${esc(v)}"${v===val?" selected":""}>${esc(l)}</option>`}).join("");
+const off=id=>S.offerors.find(o=>o.id===id);
+const fac=id=>S.factors.find(f=>f.id===id);
+const rated=()=>S.factors.filter(f=>M(f.method).rated);
+const ppFactor=()=>S.factors.find(f=>M(f.method).pp);
+const isHTRO=()=>/^HTRO/.test(S.meta.process);
+const isCO=()=>S.mode==="co";
+const key=(o,f)=>o+"|"+f;
+function markDirty(){dirty=true;$("#dirty").hidden=false;refreshRail();}
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+function initials(n){const p=String(n||"").trim().split(/\s+/).filter(Boolean);if(!p.length)return"EV";return(p.length>1?p[0][0]+p[p.length-1][0]:p[0].slice(0,2)).toUpperCase();}
+function nextLabel(ev){const ini=initials(ev);let n=0;S.findings.forEach(f=>{if(f.label&&f.label.startsWith(ini+"-")){const k=parseInt(f.label.split("-")[1],10);if(k>n)n=k;}});return ini+"-"+String(n+1).padStart(3,"0");}
+
+/* ===================== checks ===================== */
+function findingChecks(f){const c=[];
+  if(!f.evaluator)c.push("No evaluator");if(!off(f.offerorId))c.push("No offeror");if(!fac(f.factorId))c.push("No factor");
+  if(!f.type)c.push("No type");if(!String(f.ref||"").trim())c.push("No proposal reference");if(!String(f.text||"").trim())c.push("No finding");
+  if(f.type!=="Uncertainty"&&!String(f.impact||"").trim())c.push("No impact stated");return c;}
+function cellFindings(o,fid){return S.findings.filter(f=>f.offerorId===o&&f.factorId===fid);}
+function counts(o,fid){const n={};TYPES.forEach(t=>n[t.v]=0);let open=0;
+  cellFindings(o,fid).forEach(f=>{if(!f.disp)open++;if(f.disp==="Accepted"||f.disp==="Revised")n[f.type]=(n[f.type]||0)+1;});return{n,open};}
+function ratingChecks(o,fid){const f=fac(fid),m=M(f.method),r=S.ratings[key(o,fid)]||{},{n,open}=counts(o,fid),c=[];
+  const rat=r.rating||"",str=n["Strength"],sstr=n["Significant strength"],def=n["Deficiency"],unc=n["Uncertainty"];
+  if(open)c.push(open+" finding"+(open>1?"s":"")+" with no consensus disposition");
+  if(!rat)c.push("No rating yet");
+  if(def>0&&rat&&rat!=="Unacceptable")c.push("Deficiency accepted but rating is not Unacceptable");
+  if(rat==="Unacceptable"&&def===0)c.push("Unacceptable with no accepted deficiency");
+  if(rat==="Outstanding"&&sstr===0&&str<2)c.push("SSP Outstanding: multiple strengths and/or a significant strength");
+  if(rat==="Good"&&str+sstr===0)c.push("SSP Good: at least one strength or significant strength");
+  if(m.k==="c1"&&rat&&!AU.includes(rat))c.push("Method is Acceptable/Unacceptable");
+  if(m.risk&&rat&&!r.risk)c.push("No risk rating (Table 2B)");
+  if(unc>0)c.push(unc+" open uncertaint"+(unc>1?"ies":"y"));
+  if(rat&&!String(r.just||"").trim())c.push("No justification");
+  else if(rat){const acc=cellFindings(o,fid).filter(x=>x.disp==="Accepted"||x.disp==="Revised").map(x=>x.label);if(acc.length&&!acc.some(l=>l&&String(r.just).includes(l)))c.push("Justification cites no finding #");}
+  return c;}
+function setupChecks(){const c=[];
+  if(!S.offerors.length)c.push("No offerors listed");
+  if(!S.factors.length)c.push("No evaluation criteria listed");
+  const codes={};S.factors.forEach(f=>{if(!f.code)c.push("A criterion has no ID");if(!f.name)c.push("Criterion "+(f.code||"?")+" has no name");if(f.code){if(codes[f.code])c.push("Duplicate ID "+f.code);codes[f.code]=1;}});
+  if(S.meta.process==="LPTA")S.factors.forEach(f=>{if(["t3","t2a","pp5","other"].includes(f.method))c.push(f.code+": LPTA rates technical and past performance Acceptable/Unacceptable (SSP App. C, Tables C-1, C-2)");});
+  return[...new Set(c)];}
+function ppChecks(o){const conf=(S.ppConf[o]||{}).value||"",refs=S.ppRefs.filter(r=>r.offerorId===o),recent=refs.filter(r=>r.recent==="Yes"),c=[];
+  if(!conf)c.push("No assessment yet");
+  if(conf&&recent.length===0&&conf!=="Neutral Confidence"&&conf!=="Acceptable")c.push("No recent references logged");
+  if(conf==="Neutral Confidence"&&recent.some(r=>r.relevancy&&r.relevancy!=="Not Relevant"))c.push("Neutral, but recent relevant references are logged");
+  if(conf&&!String((S.ppConf[o]||{}).rationale||"").trim())c.push("No rationale");
+  refs.forEach(r=>{if(!r.relevancy||!r.recent)c.push("Reference "+(r.contract||"(no number)")+" missing recency or relevancy");});
+  return c;}
+function totalOpen(){let n=0;S.offerors.forEach(o=>rated().forEach(f=>{n+=ratingChecks(o.id,f.id).length;}));return n;}
+
+/* ===================== rail ===================== */
+function stepList(){return isCO()?[
+  {k:"setup",l:"Setup",flag:()=>{const c=setupChecks().length;return c?{t:c,ok:false}:{t:"OK",ok:true}}},
+  {k:"findings",l:"Findings",flag:()=>{const bad=S.findings.filter(f=>findingChecks(f).length).length;return S.findings.length?(bad?{t:bad,ok:false}:{t:S.findings.length,ok:true}):null}},
+  {k:"consensus",l:"Consensus and ratings",flag:()=>{if(!S.offerors.length||!rated().length)return null;const n=totalOpen();return n?{t:n,ok:false}:{t:"OK",ok:true}}},
+  {k:"pp",l:"Past performance",flag:()=>{if(!S.offerors.length)return null;const n=S.offerors.reduce((a,o)=>a+ppChecks(o.id).length,0);return n?{t:n,ok:false}:{t:"OK",ok:true}}},
+  {k:"price",l:"Price",flag:()=>null},
+  {k:"report",l:"Evaluation report",flag:()=>null}
+]:[
+  {k:"setup",l:"Acquisition",flag:()=>null},
+  {k:"findings",l:"My findings",flag:()=>{const mine=S.findings.filter(f=>f.evaluator===S.evaluator);const bad=mine.filter(f=>findingChecks(f).length).length;return mine.length?(bad?{t:bad,ok:false}:{t:mine.length,ok:true}):null}}
+];}
+function refreshRail(){
+  if(!S){$("#steps").innerHTML="";$("#whoLine").textContent="";$("#projName").textContent="Evaluation Board";return;}
+  $("#steps").innerHTML=stepList().map((s,i)=>{const f=s.flag();return`<li><button type="button" data-go="${s.k}"${step===s.k?' aria-current="step"':""}><span class="n">${i+1}</span><span class="lbl">${esc(s.l)}</span>${f?`<span class="flag${f.ok?" ok":""}">${esc(f.t)}</span>`:"<span></span>"}</button></li>`}).join("");
+  $("#whoLine").textContent=isCO()?"Contracting officer view":"Evaluator: "+(S.evaluator||"name not set");
+  $("#projName").innerHTML=esc(S.meta.sol||"Untitled evaluation")+(S.meta.title?`<small>${esc(S.meta.title)}</small>`:"");
+}
+
+/* ===================== views ===================== */
+function go(k){step=k;sel=k==="consensus"?sel:null;if(k!=="findings")editId=null;render();$("#view").focus({preventScroll:true});window.scrollTo(0,0);}
+function render(){refreshRail();const v=$("#view");
+  if(!S||step==="welcome"){v.innerHTML=viewWelcome();return;}
+  const map={setup:viewSetup,findings:viewFindings,consensus:viewConsensus,pp:viewPP,price:viewPrice,report:viewReport,defs:viewDefs,help:viewHelp};
+  v.innerHTML=(map[step]||viewSetup)();
+  if(step==="findings")syncTypeDef();
+}
+
+function viewWelcome(){return`<div class="welcome">
+ <h1 class="step-title">Evaluation Board</h1>
+ <p class="lede">Log evaluator findings against Section M, run consensus, assign ratings, and produce a plain evaluation report. Everything stays on this computer, in files you save.</p>
+ <div class="choices">
+  <div class="choice"><h3 class="sub">Contracting officer</h3><p>Set up the acquisition, send evaluators their files, merge their findings, and run consensus.</p><button type="button" class="btn primary" data-act="newBoard">Start a new board</button></div>
+  <div class="choice"><h3 class="sub">Evaluator</h3><p>Open the evaluator file your contracting officer sent you, log your findings, and save the file to send back.</p><button type="button" class="btn" data-act="open">Open my evaluator file</button></div>
+ </div>
+ <p class="alt">Picking up where you left off? <button type="button" class="btn quiet" data-act="open">Open a saved board file</button></p>
+ <p class="alt">Want to see what a finished board looks like? <button type="button" class="btn quiet" data-act="sample">Load the sample board</button></p>
+</div>`;}
+
+function viewSetup(){const ro=!isCO();const dis=ro?" readonly":"";const sdis=ro?" disabled":"";
+ const sc=setupChecks();
+ return`<h1 class="step-title">${ro?"Acquisition":"Setup"}</h1>
+ <p class="lede">${ro?"Set by your contracting officer. Read the Section M language before you log findings.":"Enter the acquisition, the offerors, and the evaluation criteria exactly as Section M states them. Every other step builds from this page."}</p>
+ ${ro?`<div class="panel" style="margin-bottom:18px"><div class="field"><label for="evName">Your name</label><input type="text" id="evName" data-bind="evaluator" value="${esc(S.evaluator)}" placeholder="First and last name"><span class="hint">Your initials start each finding number (for example ${esc(initials(S.evaluator||"Jane Smith"))}-001).</span></div></div>`:""}
+ <div class="panel"><div class="grid2">
+  <div class="field"><label for="m-sol">Solicitation number</label><input type="text" id="m-sol" data-meta="sol" value="${esc(S.meta.sol)}"${dis}></div>
+  <div class="field"><label for="m-title">Acquisition title</label><input type="text" id="m-title" data-meta="title" value="${esc(S.meta.title)}"${dis}></div>
+  <div class="field"><label for="m-proc">Source selection process</label><select id="m-proc" data-meta="process"${sdis}>${opt(PROCESSES,S.meta.process,"Select")}</select></div>
+  <div class="field"><label for="m-rec">Past performance recency window</label><input type="text" id="m-rec" data-meta="recency" value="${esc(S.meta.recency)}" placeholder="e.g., 5 years before proposal due date"${dis}></div>
+  <div class="field span2"><label for="m-basis">Basis for award</label><textarea id="m-basis" data-meta="basis"${dis} placeholder="As stated in Section M">${esc(S.meta.basis)}</textarea></div>
+ </div></div>
+ ${ro?"":`<h2 class="sec">Offerors</h2>
+ <table class="t"><thead><tr><th style="width:60px">#</th><th>Offeror name</th><th></th></tr></thead><tbody>
+ ${S.offerors.map((o,i)=>`<tr><td>${i+1}</td><td><input type="text" data-off="${o.id}" value="${esc(o.name)}" aria-label="Offeror ${i+1} name"></td><td class="rowtools"><button type="button" class="btn quiet danger" data-act="delOff" data-id="${o.id}">Remove</button></td></tr>`).join("")}
+ </tbody></table>
+ <p><button type="button" class="btn" data-act="addOff">Add offeror</button></p>`}
+ <h2 class="sec">Evaluation criteria</h2>
+ <p class="hint">One row per factor or subfactor. Use Section M's own numbering for the ID so findings cite back to the RFP.</p>
+ <table class="t"><thead><tr><th style="width:90px">ID</th><th style="width:20%">Factor / subfactor</th><th>Section M language</th><th style="width:24%">Rating method</th><th style="width:14%">Relative importance</th>${ro?"":"<th></th>"}</tr></thead><tbody>
+ ${S.factors.map(f=>`<tr>
+  <td><input type="text" data-fac="${f.id}" data-k="code" value="${esc(f.code)}"${dis} aria-label="ID"></td>
+  <td><input type="text" data-fac="${f.id}" data-k="name" value="${esc(f.name)}"${dis} aria-label="Factor name"></td>
+  <td><textarea data-fac="${f.id}" data-k="sectionM"${dis} aria-label="Section M language" style="min-height:58px">${esc(f.sectionM)}</textarea></td>
+  <td><select data-fac="${f.id}" data-k="method"${sdis} aria-label="Rating method">${opt(METHODS.map(m=>({v:m.k,l:m.label})),f.method)}</select></td>
+  <td><input type="text" data-fac="${f.id}" data-k="importance" value="${esc(f.importance)}"${dis} aria-label="Relative importance"></td>
+  ${ro?"":`<td class="rowtools"><button type="button" class="btn quiet danger" data-act="delFac" data-id="${f.id}">Remove</button></td>`}</tr>`).join("")}
+ </tbody></table>
+ ${ro?"":`<p><button type="button" class="btn" data-act="addFac">Add criterion</button></p>
+ <h2 class="sec">Checks</h2>
+ <ul class="checks">${sc.length?sc.map(x=>`<li>${esc(x)}</li>`).join(""):'<li class="ok">Setup is complete</li>'}</ul>
+ <h2 class="sec">Evaluator files</h2>
+ <p class="lede">Each evaluator gets their own file with this setup and nothing else: no price, no other evaluators' findings, no ratings. They log findings and send the file back for you to merge on the Findings step.</p>
+ <div class="filters"><div class="field"><label for="evFor">Evaluator name</label><input type="text" id="evFor" placeholder="Jane Smith"></div><button type="button" class="btn primary" data-act="evPkg">Create evaluator file</button></div>`}`;}
+
+function findingForm(){const ro=false;const f=editId?S.findings.find(x=>x.id===editId):null;
+ const d=f||{offerorId:(S._last||{}).o||"",factorId:(S._last||{}).f||"",type:draftType,ref:"",secM:"",text:"",impact:"",evaluator:isCO()?((S._last||{}).ev||""):S.evaluator};
+ const evField=isCO()?`<div class="field"><label for="ff-ev">Evaluator</label><input type="text" id="ff-ev" value="${esc(d.evaluator)}"></div>`:"";
+ return`<div class="panel" id="fform">
+ <h3 class="sub" style="margin-top:0">${f?"Edit finding "+esc(f.label):"Log a finding"}</h3>
+ <div class="grid3">${evField}
+  <div class="field"><label for="ff-off">Offeror</label><select id="ff-off">${opt(S.offerors.map(o=>({v:o.id,l:o.name||"(unnamed)"})),d.offerorId,"Select offeror")}</select></div>
+  <div class="field"><label for="ff-fac">Factor</label><select id="ff-fac">${opt(rated().map(x=>({v:x.id,l:(x.code?x.code+" ":"")+x.name})),d.factorId,"Select factor")}</select></div>
+  ${isCO()?"":"<div></div>"}
+  <div class="field span3"><span style="font-size:13px;font-weight:600;color:var(--navy)" id="ff-type-l">Type</span>
+   <div class="seg types" role="group" aria-labelledby="ff-type-l">${TYPES.map(t=>`<button type="button" data-type="${esc(t.v)}" data-v="${esc(t.v)}" aria-pressed="${t.v===(f?f.type:draftType)}">${esc(t.v)}</button>`).join("")}</div>
+   <div class="typedef" id="typedef"></div></div>
+  <div class="field"><label for="ff-ref">Proposal reference</label><input type="text" id="ff-ref" value="${esc(d.ref)}" placeholder="Vol / page / para"></div>
+  <div class="field"><label for="ff-secm">Section M reference</label><input type="text" id="ff-secm" value="${esc(d.secM)}" placeholder="Paragraph"></div>
+  <div></div>
+  <div class="field span3"><label for="ff-text">Finding</label><textarea id="ff-text" placeholder="What the offeror proposed, in your words">${esc(d.text)}</textarea></div>
+  <div class="field span3"><label for="ff-imp">Impact</label><textarea id="ff-imp" placeholder="Why it matters to the Government: the benefit, or the risk to performance">${esc(d.impact)}</textarea></div>
+ </div>
+ <p style="margin:14px 0 0;display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn primary" data-act="saveFinding">${f?"Save changes":"Add finding"}</button>${f?'<button type="button" class="btn" data-act="cancelEdit">Cancel</button>':""}</p>
+ </div>`;}
+function syncTypeDef(){const b=document.querySelector('.seg.types button[aria-pressed="true"]');const el=$("#typedef");if(el&&b)el.textContent=T(b.dataset.type).d;}
+let fFilter={o:"",f:"",e:""};
+function ledgerItem(f,withDisp){const t=T(f.type)||TYPES[5];const c=findingChecks(f);const o=off(f.offerorId),x=fac(f.factorId);
+ return`<li><span class="stripe" style="background:${t.c}"></span>
+ <div class="id">${esc(f.label)}<small>${esc(f.evaluator)}</small></div>
+ <div class="body"><div class="meta"><span class="typepill" style="background:${t.c}">${esc(f.type)}</span> &nbsp;<b>${esc(o?o.name:"?")}</b> · ${esc(x?(x.code+" "+x.name):"?")} · ${esc(f.ref||"no reference")}${f.secM?" · Section M "+esc(f.secM):""}${f.disp?` · <b>${esc(f.disp)}</b>`:""}</div>
+ <p class="txt">${nl(f.text)}</p>${f.impact?`<p class="imp">${nl(f.impact)}</p>`:""}
+ ${c.length?`<span class="chk bad">${esc(c.join("; "))}</span>`:""}</div>
+ <div class="tools">${withDisp?"":`<button type="button" class="btn quiet" data-act="editF" data-id="${f.id}">Edit</button><button type="button" class="btn quiet danger" data-act="delF" data-id="${f.id}">Delete</button>`}</div></li>`;}
+function viewFindings(){
+ if(!S.offerors.length||!rated().length)return`<h1 class="step-title">Findings</h1><div class="empty">${isCO()?'Add offerors and at least one rated criterion on <button type="button" class="btn quiet" data-go="setup">Setup</button> first.':"This file has no offerors or rated criteria. Ask your contracting officer for a new evaluator file."}</div>`;
+ if(!isCO()&&!S.evaluator)return`<h1 class="step-title">My findings</h1><div class="empty">Enter your name on the <button type="button" class="btn quiet" data-go="setup">Acquisition</button> step first. It starts each of your finding numbers.</div>`;
+ let list=isCO()?S.findings:S.findings.filter(f=>f.evaluator===S.evaluator);
+ const evs=[...new Set(S.findings.map(f=>f.evaluator).filter(Boolean))];
+ list=list.filter(f=>(!fFilter.o||f.offerorId===fFilter.o)&&(!fFilter.f||f.factorId===fFilter.f)&&(!fFilter.e||f.evaluator===fFilter.e));
+ return`<h1 class="step-title">${isCO()?"Findings":"My findings"}</h1>
+ <p class="lede">One strength, weakness, deficiency or uncertainty per entry, tied to a factor and a page in the proposal. ${isCO()?"Merge evaluator files here, or log findings directly.":"When you're done, save your file and send it to your contracting officer."}</p>
+ ${isCO()?`<p style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button type="button" class="btn" data-act="merge">Merge evaluator files</button><span class="hint">Select one or more files your evaluators sent back. Findings already on the board are skipped.</span></p>`:""}
+ ${findingForm()}
+ <h2 class="sec">${isCO()?"All findings":"Logged"} (${list.length})</h2>
+ <div class="filters">
+  <div class="field"><label for="flt-o">Offeror</label><select id="flt-o" data-flt="o">${opt(S.offerors.map(o=>({v:o.id,l:o.name})),fFilter.o,"All")}</select></div>
+  <div class="field"><label for="flt-f">Factor</label><select id="flt-f" data-flt="f">${opt(rated().map(x=>({v:x.id,l:x.code+" "+x.name})),fFilter.f,"All")}</select></div>
+  ${isCO()?`<div class="field"><label for="flt-e">Evaluator</label><select id="flt-e" data-flt="e">${opt(evs,fFilter.e,"All")}</select></div>`:""}
+ </div>
+ ${list.length?`<ul class="ledger">${list.map(f=>ledgerItem(f,false)).join("")}</ul>`:'<div class="empty">No findings yet. Log the first one above.</div>'}`;}
+
+function viewConsensus(){
+ const R=rated();
+ if(!S.offerors.length||!R.length)return`<h1 class="step-title">Consensus and ratings</h1><div class="empty">Add offerors and at least one rated criterion on <button type="button" class="btn quiet" data-go="setup">Setup</button> first.</div>`;
+ const grid=`<div class="matrix-wrap"><table class="matrix"><thead><tr><th></th>${R.map(f=>`<th scope="col">${esc(f.code)}<br><span style="font-family:var(--body);font-weight:400;font-size:12.5px;color:var(--muted)">${esc(f.name)}</span></th>`).join("")}</tr></thead><tbody>
+ ${S.offerors.map(o=>`<tr><th scope="row" class="off">${esc(o.name)}</th>${R.map(f=>{const r=S.ratings[key(o.id,f.id)]||{};const {n,open}=counts(o.id,f.id);const tot=cellFindings(o.id,f.id).length;const ch=ratingChecks(o.id,f.id);
+   return`<td><button type="button" class="cell${r.rating?" rate-"+esc(r.rating):""}" data-cell="${o.id}|${f.id}" aria-pressed="${sel===key(o.id,f.id)}" aria-label="${esc(o.name)}, ${esc(f.code)}: ${esc(r.rating||"not rated")}">
+   <span><span class="r${r.rating?"":" none"}">${esc(r.rating||"Not rated")}</span>${r.risk?`<br><span class="k">${esc(r.risk)} risk</span>`:""}</span>
+   <span class="c">${tot} finding${tot===1?"":"s"}${open?` · <span class="open">${open} open</span>`:""}${ch.length&&r.rating&&!open?` · <span class="open">check</span>`:""}${!open&&r.rating&&!ch.length?" · OK":""}</span></button></td>`}).join("")}</tr>`).join("")}
+ </tbody></table></div>`;
+ let det="";
+ if(sel){const [oid,fid]=sel.split("|");const o=off(oid),f=fac(fid);if(o&&f){const m=M(f.method);const r=S.ratings[sel]||{};const fl=cellFindings(oid,fid);const ch=ratingChecks(oid,fid);
+  const scale=m.scale==="au"?AU:TECH;
+  const acc=fl.filter(x=>x.disp==="Accepted"||x.disp==="Revised");
+  det=`<div class="detail">
+  <div><h2 class="sec" style="margin-top:0">${esc(o.name)}: ${esc(f.code)} ${esc(f.name)}</h2>
+   ${f.sectionM?`<p class="hint" style="max-width:80ch">Section M: ${nl(f.sectionM)}</p>`:""}
+   ${fl.length?`<ul class="ledger">${fl.map(x=>`${ledgerItem(x,true).replace(/<div class="tools">[\s\S]*?<\/div><\/li>$/,"")}<div class="tools" style="grid-column:2 / -1;align-items:stretch;padding:0 12px 12px 0">
+     <div class="disp"><div class="seg" role="group" aria-label="Disposition for ${esc(x.label)}">${DISP.map(d=>`<button type="button" data-disp="${d}" data-id="${x.id}" aria-pressed="${x.disp===d}">${d}</button>`).join("")}</div>
+     ${x.disp==="Revised"?`<label class="hint" for="rv-${x.id}">Revised finding text</label><textarea id="rv-${x.id}" data-rev="${x.id}" data-k="text">${esc(x.text)}</textarea><label class="hint" for="ri-${x.id}">Revised impact</label><textarea id="ri-${x.id}" data-rev="${x.id}" data-k="impact">${esc(x.impact)}</textarea>`:""}
+     ${x.disp&&x.disp!=="Accepted"?`<input type="text" data-rev="${x.id}" data-k="dispNote" value="${esc(x.dispNote||"")}" placeholder="Board note (e.g., merged into ${esc(fl[0].label)})" aria-label="Board note">`:""}
+     </div></div></li>`).join("")}</ul>`:'<div class="empty">No findings logged for this offeror and factor.</div>'}
+  </div>
+  <div class="panel sticky"><h3 class="sub" style="margin-top:0">Consensus rating</h3>
+   <p class="hint" style="margin-top:-4px">${esc(m.label)}</p>
+   <div class="field"><label for="cr-r">Rating</label><select id="cr-r" data-rate="rating">${opt(scale,r.rating||"","Select")}</select></div>
+   ${m.risk?`<div class="field" style="margin-top:10px"><label for="cr-k">Risk</label><select id="cr-k" data-rate="risk">${opt(RISK,r.risk||"","Select")}</select></div>`:""}
+   <div class="field" style="margin-top:10px"><label for="cr-j">Justification</label><textarea id="cr-j" data-rate="just" style="min-height:130px">${esc(r.just||"")}</textarea>
+    ${acc.length?`<span class="hint">Insert a finding number:</span><div class="chips">${acc.map(x=>`<button type="button" class="chip" data-ins="${esc(x.label)}">${esc(x.label)}</button>`).join("")}</div>`:""}</div>
+   <ul class="checks" id="cr-checks">${ch.length?ch.map(x=>`<li>${esc(x)}</li>`).join(""):'<li class="ok">OK</li>'}</ul>
+  </div></div>`;}}
+ return`<h1 class="step-title">Consensus and ratings</h1>
+ <p class="lede">Pick a square to work it. Mark each finding's disposition, then set the board's rating. Counts include only Accepted and Revised findings. Colors follow the DoD SSP rating colors.</p>
+ ${grid}${det||'<p class="hint" style="margin-top:14px">Select an offeror and factor above.</p>'}`;}
+
+function viewPP(){
+ if(!S.offerors.length)return`<h1 class="step-title">Past performance</h1><div class="empty">Add offerors on <button type="button" class="btn quiet" data-go="setup">Setup</button> first.</div>`;
+ const pf=ppFactor();const lp=pf?pf.method==="ppc2":S.meta.process==="LPTA";const scale=lp?AU:CONF5;
+ return`<h1 class="step-title">Past performance</h1>
+ <p class="lede">${pf?esc(pf.code+" "+pf.name)+", rated by "+esc(M(pf.method).label)+".":"No past performance criterion is set on Setup."} Recency window: ${esc(S.meta.recency||"not set")}.</p>
+ ${S.offerors.map(o=>{const refs=S.ppRefs.filter(r=>r.offerorId===o.id);const c=S.ppConf[o.id]||{};const ch=ppChecks(o.id);
+ return`<h2 class="sec">${esc(o.name)}</h2>
+ <table class="t"><thead><tr><th style="width:15%">Contract number</th><th style="width:13%">Source</th><th style="width:9%">Recent</th><th style="width:14%">Relevancy</th><th style="width:12%">Quality</th><th>Scope, magnitude and complexity vs. this requirement</th><th></th></tr></thead><tbody>
+ ${refs.map(r=>`<tr><td><input type="text" data-ref="${r.id}" data-k="contract" value="${esc(r.contract)}" aria-label="Contract number"></td>
+ <td><select data-ref="${r.id}" data-k="source" aria-label="Source">${opt(SOURCES,r.source,"Select")}</select></td>
+ <td><select data-ref="${r.id}" data-k="recent" aria-label="Within recency window">${opt(["Yes","No"],r.recent,"?")}</select></td>
+ <td><select data-ref="${r.id}" data-k="relevancy" aria-label="Relevancy">${opt(RELEV,r.relevancy,"Select")}</select></td>
+ <td><select data-ref="${r.id}" data-k="quality" aria-label="Quality">${opt(QUAL,r.quality,"Select")}</select></td>
+ <td><textarea data-ref="${r.id}" data-k="scope" aria-label="Scope comparison" style="min-height:44px">${esc(r.scope)}</textarea></td>
+ <td class="rowtools"><button type="button" class="btn quiet danger" data-act="delRef" data-id="${r.id}">Remove</button></td></tr>`).join("")}
+ </tbody></table>
+ <p><button type="button" class="btn" data-act="addRef" data-id="${o.id}">Add reference</button></p>
+ <div class="grid2"><div class="field"><label for="pc-${o.id}">${lp?"Assessment":"Confidence assessment"}</label><select id="pc-${o.id}" data-conf="${o.id}" data-k="value">${opt(scale,c.value||"","Select")}</select></div><div></div>
+ <div class="field span2"><label for="pr-${o.id}">Rationale</label><textarea id="pr-${o.id}" data-conf="${o.id}" data-k="rationale">${esc(c.rationale||"")}</textarea></div></div>
+ <ul class="checks">${ch.length?ch.map(x=>`<li>${esc(x)}</li>`).join(""):'<li class="ok">OK</li>'}</ul>`}).join("")}`;}
+
+function htroStatus(oid){const rk=parseFloat(S.htro[oid]);if(!isHTRO()||isNaN(rk))return"";
+ const fr=oid=>(S.price[oid]||{}).fr||"";
+ const blocked=S.offerors.some(o=>{const r=parseFloat(S.htro[o.id]);return!isNaN(r)&&r<rk&&fr(o.id)!=="No";});
+ if(blocked)return"Waiting on higher-ranked offeror";const f=fr(oid);
+ return f==="Yes"?"Award candidate":f==="No"?"Price not fair and reasonable":"Next for price check";}
+const statusCls=s=>s==="Award candidate"?"status-award":s==="Next for price check"?"status-next":s.startsWith("Price not")?"status-fail":"";
+function lowest(){const v=S.offerors.map(o=>parseFloat((S.price[o.id]||{}).tep)).filter(n=>!isNaN(n));return v.length?Math.min(...v):null;}
+const money=n=>isNaN(parseFloat(n))?"":"$"+parseFloat(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+function viewPrice(){
+ if(!S.offerors.length)return`<h1 class="step-title">Price</h1><div class="empty">Add offerors on <button type="button" class="btn quiet" data-go="setup">Setup</button> first.</div>`;
+ const lo=lowest();
+ return`<h1 class="step-title">Price</h1>
+ <p class="lede">Total evaluated price and the price analysis result for each offeror. The lowest total evaluated price is highlighted.${isHTRO()?" For HTRO, the board enters the technical rank; the status walks down the line using the fair and reasonable answer.":""}</p>
+ <table class="t"><thead><tr><th>Offeror</th><th style="width:16%">Total evaluated price</th><th style="width:24%">Analysis technique(s)</th><th style="width:11%">Fair and reasonable</th><th>Balance / realism (if Section M requires) and notes</th>${isHTRO()?'<th style="width:8%">HTRO rank</th><th style="width:14%">HTRO status</th>':""}</tr></thead><tbody>
+ ${S.offerors.map(o=>{const p=S.price[o.id]||{};const isLow=lo!==null&&parseFloat(p.tep)===lo;const st=htroStatus(o.id);
+ return`<tr><td><b>${esc(o.name)}</b></td>
+ <td class="${isLow?"low":""}"><input type="number" step="0.01" min="0" data-price="${o.id}" data-k="tep" value="${esc(p.tep||"")}" aria-label="Total evaluated price for ${esc(o.name)}"><div class="hint">${money(p.tep)}${isLow?" · lowest":""}</div></td>
+ <td>${TECHNIQUES.map(t=>`<label style="display:block;font-size:13px"><input type="checkbox" data-tech="${o.id}" value="${esc(t)}"${(p.tech||[]).includes(t)?" checked":""}> ${esc(t)}</label>`).join("")}</td>
+ <td><select data-price="${o.id}" data-k="fr" aria-label="Fair and reasonable">${opt(["Yes","No","Pending"],p.fr||"","Select")}</select></td>
+ <td><textarea data-price="${o.id}" data-k="notes" aria-label="Notes">${esc(p.notes||"")}</textarea></td>
+ ${isHTRO()?`<td><input type="number" min="1" step="1" data-htro="${o.id}" value="${esc(S.htro[o.id]||"")}" aria-label="HTRO rank"></td><td><span class="${statusCls(st)}">${esc(st)}</span></td>`:""}</tr>`}).join("")}
+ </tbody></table>`;}
+
+function reportHTML(){
+ const R=rated(),pf=ppFactor();const lo=lowest();const today=new Date().toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});
+ const sum=`<table><thead><tr><th>Offeror</th>${R.map(f=>`<th>${esc(f.code)} ${esc(f.name)}</th>`).join("")}<th>Past performance</th><th>Total evaluated price</th><th>Fair and reasonable</th>${isHTRO()?"<th>HTRO status</th>":""}</tr></thead><tbody>
+ ${S.offerors.map(o=>`<tr><td class="rt">${esc(o.name)}</td>${R.map(f=>{const r=S.ratings[key(o.id,f.id)]||{};return`<td>${esc(r.rating||"Not rated")}${r.risk?" / "+esc(r.risk)+" risk":""}</td>`}).join("")}
+ <td>${esc((S.ppConf[o.id]||{}).value||"")}</td><td>${money((S.price[o.id]||{}).tep)}${lo!==null&&parseFloat((S.price[o.id]||{}).tep)===lo?" (lowest)":""}</td><td>${esc((S.price[o.id]||{}).fr||"")}</td>${isHTRO()?`<td>${esc(htroStatus(o.id))}</td>`:""}</tr>`).join("")}</tbody></table>`;
+ const per=S.offerors.map(o=>{
+  const facs=R.map(f=>{const r=S.ratings[key(o.id,f.id)]||{};const acc=cellFindings(o.id,f.id).filter(x=>x.disp==="Accepted"||x.disp==="Revised");
+   const groups=["Significant strength","Strength","Deficiency","Significant weakness","Weakness","Uncertainty"].map(T).map(t=>{const g=acc.filter(x=>x.type===t.v);return g.length?`<div class="grp">${esc(t.v)}${g.length>1?"s":""}</div><ul>${g.map(x=>`<li><b>${esc(x.label)}.</b> ${nl(x.text)}${x.impact?` <i>Impact:</i> ${nl(x.impact)}`:""} <span class="ref">(${esc(x.ref)}${x.secM?"; Section M "+esc(x.secM):""})</span></li>`).join("")}</ul>`:""}).join("");
+   return`<h3>${esc(f.code)} ${esc(f.name)}: ${esc(r.rating||"Not rated")}${r.risk?" / "+esc(r.risk)+" risk":""}</h3>
+   ${r.just?`<p>${nl(r.just)}</p>`:""}${groups||"<p><i>No accepted findings.</i></p>"}`}).join("");
+  const refs=S.ppRefs.filter(r=>r.offerorId===o.id);const c=S.ppConf[o.id]||{};
+  const pp=(pf||refs.length||c.value)?`<h3>${pf?esc(pf.code)+" "+esc(pf.name):"Past performance"}: ${esc(c.value||"Not assessed")}</h3>
+   ${refs.length?`<table><thead><tr><th>Contract</th><th>Source</th><th>Recent</th><th>Relevancy</th><th>Quality</th><th>Scope comparison</th></tr></thead><tbody>${refs.map(r=>`<tr><td>${esc(r.contract)}</td><td>${esc(r.source)}</td><td>${esc(r.recent)}</td><td>${esc(r.relevancy)}</td><td>${esc(r.quality)}</td><td>${nl(r.scope)}</td></tr>`).join("")}</tbody></table>`:""}
+   ${c.rationale?`<p>${nl(c.rationale)}</p>`:""}`:"";
+  const p=S.price[o.id]||{};
+  const pr=`<h3>Price</h3><table class="meta-t"><tbody><tr><td>Total evaluated price</td><td>${money(p.tep)||"Not entered"}</td></tr><tr><td>Analysis technique(s)</td><td>${esc((p.tech||[]).join(", "))}</td></tr><tr><td>Fair and reasonable</td><td>${esc(p.fr||"")}</td></tr>${p.notes?`<tr><td>Notes</td><td>${nl(p.notes)}</td></tr>`:""}</tbody></table>`;
+  return`<section><h2>${esc(o.name)}</h2>${facs}${pp}${pr}</section>`;}).join("");
+ const open=[];S.offerors.forEach(o=>R.forEach(f=>ratingChecks(o.id,f.id).forEach(x=>open.push([o.name,f.code,x]))));
+ S.offerors.forEach(o=>ppChecks(o.id).forEach(x=>open.push([o.name,"Past performance",x])));
+ return`<div class="paper" id="paper">
+ <div class="legend">${LEGEND}</div>
+ <h1>Evaluation Report</h1>
+ <table class="meta-t"><tbody>
+  <tr><td>Solicitation</td><td>${esc(S.meta.sol)}</td></tr><tr><td>Acquisition</td><td>${esc(S.meta.title)}</td></tr>
+  <tr><td>Source selection process</td><td>${esc(S.meta.process)}</td></tr><tr><td>Basis for award</td><td>${nl(S.meta.basis)}</td></tr>
+  <tr><td>Report generated</td><td>${esc(today)}</td></tr></tbody></table>
+ <h2>Evaluation criteria</h2><table><thead><tr><th>ID</th><th>Factor / subfactor</th><th>Rating method</th><th>Relative importance</th></tr></thead><tbody>${S.factors.map(f=>`<tr><td>${esc(f.code)}</td><td>${esc(f.name)}</td><td>${esc(M(f.method).label)}</td><td>${esc(f.importance)}</td></tr>`).join("")}</tbody></table>
+ <h2>Summary</h2>${sum}
+ ${per}
+ ${open.length?`<h2>Open items</h2><table><thead><tr><th>Offeror</th><th>Item</th><th>Open item</th></tr></thead><tbody>${open.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join("")}</tbody></table>`:""}
+ <div class="foot-legend">${LEGEND}</div>
+ </div>`;}
+function viewReport(){const n=totalOpen();
+ return`<div class="no-print"><h1 class="step-title">Evaluation report</h1>
+ <p class="lede">A plain report of the board's consensus: ratings, accepted findings, past performance and price. ${n?`<b>${n} open item${n>1?"s":""}</b> still show at the end of the report.`:"No open items."} Print it, or choose "Save as PDF" in the print window.</p>
+ <p><button type="button" class="btn primary" data-act="print">Print or save as PDF</button></p></div>${reportHTML()}`;}
+
+function viewDefs(){return`<h1 class="step-title">Definitions and rating tables</h1>
+ <p class="lede">From FAR 15.001 and the DoD Source Selection Procedures (Aug 20, 2022), condensed. Where Section M defines its own ratings, Section M governs.</p>
+ ${DEFS.map(([h,rows])=>`<h2 class="sec">${esc(h)}</h2><dl class="defs">${rows.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}${r[2]?`<small>${esc(r[2])}</small>`:""}</dd>`).join("")}</dl>`).join("")}`;}
+function viewHelp(){return`<h1 class="step-title">How this works</h1>
+ <h2 class="sec">The flow</h2>
+ <dl class="defs">
+ <dt>1. Setup</dt><dd>The contracting officer enters the acquisition, offerors and Section M criteria, then creates one evaluator file per evaluator.</dd>
+ <dt>2. Findings</dt><dd>Evaluators open their file here, log findings, and save the file. The contracting officer merges the returned files on the Findings step.</dd>
+ <dt>3. Consensus</dt><dd>The board works each offeror and factor: marks every finding Accepted, Revised, Merged or Not accepted, then assigns the consensus rating with a justification citing finding numbers.</dd>
+ <dt>4. Past performance</dt><dd>One row per reference, then one assessment per offeror.</dd>
+ <dt>5. Price</dt><dd>Total evaluated price and the fair and reasonable determination by offeror. HTRO rank and status appear when the process is HTRO.</dd>
+ <dt>6. Report</dt><dd>A plain consensus report, marked as source selection information, to print or save as PDF.</dd></dl>
+ <h2 class="sec">Files and safety</h2>
+ <dl class="defs">
+ <dt>Where work is kept</dt><dd>Only in the .json files you save. This page stores nothing in the browser and sends nothing anywhere, so save before you close it.</dd>
+ <dt>Evaluator files</dt><dd>Contain the setup only. They carry no price, no ratings and no other evaluator's findings.</dd>
+ <dt>Board file</dt><dd>Contains everything, including price. Handle it as source selection information.</dd>
+ <dt>Finding numbers</dt><dd>Each evaluator's initials plus a number (JS-001). They stay fixed when findings are merged, filtered or revised.</dd></dl>`;}
+
+/* ===================== actions ===================== */
+function saveFile(){if(!S)return;const name=(S.meta.sol||"evaluation").replace(/[^A-Za-z0-9 ._-]/g,"")+(isCO()?" board":" "+(S.evaluator||"evaluator").replace(/[^A-Za-z0-9 ._-]/g,""))+".json";
+ const data=Object.assign({},S);delete data._last;download(name,JSON.stringify(data,null,1));dirty=false;$("#dirty").hidden=true;toast("Saved "+name);}
+function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"application/json"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);}
+function readFiles(files,cb){const out=[];let n=files.length;if(!n)return;[...files].forEach(f=>{const r=new FileReader();r.onload=()=>{try{out.push(JSON.parse(r.result));}catch(e){out.push(null);}if(--n===0)cb(out);};r.readAsText(f);});}
+function valid(d){return d&&d.app==="kthq-evaluation-board"&&Array.isArray(d.offerors)&&Array.isArray(d.factors)&&Array.isArray(d.findings);}
+function openData(d){if(!valid(d)){toast("That file isn't an Evaluation Board file.");return;}
+ S=Object.assign(blank(),d);step=S.mode==="co"?"setup":(S.evaluator?"findings":"setup");dirty=false;$("#dirty").hidden=true;sel=null;editId=null;render();toast(S.mode==="co"?"Board file opened":"Evaluator file opened");}
+function mergeData(list){let added=0,skipped=0,bad=0;
+ list.forEach(d=>{if(!valid(d)){bad++;return;}d.findings.forEach(f=>{if(S.findings.some(x=>x.id===f.id)){skipped++;return;}
+  if(!off(f.offerorId)||!fac(f.factorId)){bad++;return;}
+  let lab=f.label;while(S.findings.some(x=>x.label===lab))lab=lab+"b";
+  S.findings.push(Object.assign({},f,{label:lab,disp:"",dispNote:""}));added++;});});
+ markDirty();render();toast(`Merged ${added} finding${added===1?"":"s"}${skipped?`, skipped ${skipped} already on the board`:""}${bad?`, ${bad} not matched to this board`:""}.`);}
+function evPackage(name){name=String(name||"").trim();if(!name){toast("Enter the evaluator's name first.");return;}
+ const p=blank();p.mode="evaluator";p.evaluator=name;p.meta=Object.assign({},S.meta);p.offerors=S.offerors.map(o=>({...o}));p.factors=S.factors.map(f=>({...f}));
+ download((S.meta.sol||"evaluation").replace(/[^A-Za-z0-9 ._-]/g,"")+" evaluator "+name.replace(/[^A-Za-z0-9 ._-]/g,"")+".json",JSON.stringify(p,null,1));toast("Created evaluator file for "+name);}
+
+document.addEventListener("click",e=>{
+ const g=e.target.closest("[data-go]");if(g&&S){go(g.dataset.go);return;}
+ const cell=e.target.closest("[data-cell]");if(cell){sel=sel===cell.dataset.cell?null:cell.dataset.cell;render();const d=document.querySelector(".detail");if(d)d.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});return;}
+ const ty=e.target.closest("[data-type]");if(ty){draftType=ty.dataset.type;document.querySelectorAll(".seg.types button").forEach(b=>b.setAttribute("aria-pressed",b===ty));syncTypeDef();return;}
+ const dp=e.target.closest("[data-disp]");if(dp){const f=S.findings.find(x=>x.id===dp.dataset.id);f.disp=f.disp===dp.dataset.disp?"":dp.dataset.disp;markDirty();render();return;}
+ const ins=e.target.closest("[data-ins]");if(ins){const ta=$("#cr-j");const v=ins.dataset.ins;const s=ta.selectionStart??ta.value.length;ta.value=ta.value.slice(0,s)+v+ta.value.slice(ta.selectionEnd??s);ta.dispatchEvent(new Event("input",{bubbles:true}));ta.focus();return;}
+ const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,id=b.dataset.id;
+ switch(a){
+  case"newBoard":if(S&&dirty&&!confirm("Start a new board? Unsaved changes will be lost."))return;S=blank();S.offerors=[{id:uid(),name:""}];S.factors=[{id:uid(),code:"",name:"",sectionM:"",method:"t3",importance:""}];step="setup";dirty=false;render();break;
+  case"open":$("#fileOpen").click();break;
+  case"sample":if(S&&dirty&&!confirm("Load the sample board? Unsaved changes will be lost."))return;openData(JSON.parse(JSON.stringify(SAMPLE)));step="consensus";render();toast("Sample board loaded. It's fictional.");break;
+  case"addOff":S.offerors.push({id:uid(),name:""});markDirty();render();break;
+  case"delOff":if(!confirm("Remove this offeror and everything logged against it?"))return;S.offerors=S.offerors.filter(o=>o.id!==id);S.findings=S.findings.filter(f=>f.offerorId!==id);S.ppRefs=S.ppRefs.filter(r=>r.offerorId!==id);markDirty();render();break;
+  case"addFac":S.factors.push({id:uid(),code:"",name:"",sectionM:"",method:"t3",importance:""});markDirty();render();break;
+  case"delFac":if(!confirm("Remove this criterion and the findings and ratings tied to it?"))return;S.factors=S.factors.filter(f=>f.id!==id);S.findings=S.findings.filter(f=>f.factorId!==id);markDirty();render();break;
+  case"evPkg":evPackage($("#evFor").value);break;
+  case"merge":$("#fileMerge").click();break;
+  case"saveFinding":{const ev=isCO()?$("#ff-ev").value.trim():S.evaluator;const t=(document.querySelector('.seg.types button[aria-pressed="true"]')||{}).dataset;
+   const d={evaluator:ev,offerorId:$("#ff-off").value,factorId:$("#ff-fac").value,type:t?t.type:"",ref:$("#ff-ref").value.trim(),secM:$("#ff-secm").value.trim(),text:$("#ff-text").value.trim(),impact:$("#ff-imp").value.trim()};
+   if(!d.evaluator||!d.offerorId||!d.factorId||!d.text){toast("Evaluator, offeror, factor and the finding are needed to save.");return;}
+   if(editId){const f=S.findings.find(x=>x.id===editId);const relabel=f.evaluator!==d.evaluator;Object.assign(f,d);if(relabel)f.label=nextLabel(d.evaluator);editId=null;toast("Finding "+f.label+" updated");}
+   else{const f=Object.assign({id:uid(),label:nextLabel(d.evaluator),disp:"",dispNote:""},d);S.findings.push(f);toast("Logged "+f.label);}
+   S._last={o:d.offerorId,f:d.factorId,ev:d.evaluator};draftType=d.type||draftType;markDirty();render();break;}
+  case"cancelEdit":editId=null;render();break;
+  case"editF":editId=id;draftType=S.findings.find(x=>x.id===id).type;render();$("#fform").scrollIntoView({block:"start"});break;
+  case"delF":if(!confirm("Delete this finding?"))return;S.findings=S.findings.filter(f=>f.id!==id);markDirty();render();break;
+  case"addRef":S.ppRefs.push({id:uid(),offerorId:id,contract:"",source:"",recent:"",relevancy:"",quality:"",scope:""});markDirty();render();break;
+  case"delRef":S.ppRefs=S.ppRefs.filter(r=>r.id!==id);markDirty();render();break;
+  case"print":window.print();break;
+ }});
+document.addEventListener("input",e=>{const el=e.target;if(!S)return;let structural=false;
+ if(el.dataset.meta){S.meta[el.dataset.meta]=el.value;if(el.dataset.meta==="process")structural=true;}
+ else if(el.dataset.bind==="evaluator"){const old=S.evaluator;S.evaluator=el.value;S.findings.forEach(f=>{if(f.evaluator===old)f.evaluator=el.value;});}
+ else if(el.dataset.off){off(el.dataset.off).name=el.value;}
+ else if(el.dataset.fac){fac(el.dataset.fac)[el.dataset.k]=el.value;if(el.dataset.k==="method")structural=true;}
+ else if(el.dataset.rev){S.findings.find(x=>x.id===el.dataset.rev)[el.dataset.k]=el.value;}
+ else if(el.dataset.rate&&sel){const r=S.ratings[sel]=S.ratings[sel]||{};r[el.dataset.rate]=el.value;const[o,f]=sel.split("|");
+   const ch=ratingChecks(o,f);$("#cr-checks").innerHTML=ch.length?ch.map(x=>`<li>${esc(x)}</li>`).join(""):'<li class="ok">OK</li>';
+   const cell=document.querySelector(`[data-cell="${sel}"]`);if(cell&&el.dataset.rate!=="just"){markDirty();render();return;}}
+ else if(el.dataset.ref){S.ppRefs.find(r=>r.id===el.dataset.ref)[el.dataset.k]=el.value;if(el.tagName==="SELECT")structural=true;}
+ else if(el.dataset.conf){const c=S.ppConf[el.dataset.conf]=S.ppConf[el.dataset.conf]||{};c[el.dataset.k]=el.value;if(el.tagName==="SELECT")structural=true;}
+ else if(el.dataset.price){const p=S.price[el.dataset.price]=S.price[el.dataset.price]||{};p[el.dataset.k]=el.value;if(el.tagName==="SELECT")structural=true;}
+ else if(el.dataset.tech){const p=S.price[el.dataset.tech]=S.price[el.dataset.tech]||{};const t=new Set(p.tech||[]);el.checked?t.add(el.value):t.delete(el.value);p.tech=[...t];}
+ else if(el.dataset.htro){S.htro[el.dataset.htro]=el.value;}
+ else if(el.dataset.flt){fFilter[el.dataset.flt]=el.value;render();return;}
+ else return;
+ markDirty();if(structural)render();});
+document.addEventListener("change",e=>{const el=e.target;if(!S)return;
+ if(el.dataset.price&&el.dataset.k==="tep"||el.dataset.htro||(el.dataset.ref&&el.tagName!=="SELECT")||(el.dataset.conf&&el.dataset.k==="rationale")||el.dataset.off||el.dataset.fac||el.dataset.meta||el.dataset.bind)render();});
+$("#btnSave").addEventListener("click",()=>{if(!S){toast("Start or open a board first.");return;}saveFile();});
+$("#btnOpen").addEventListener("click",()=>{if(S&&dirty&&!confirm("Open another file? Unsaved changes will be lost."))return;$("#fileOpen").click();});
+$("#fileOpen").addEventListener("change",e=>{readFiles(e.target.files,l=>openData(l[0]));e.target.value="";});
+$("#fileMerge").addEventListener("change",e=>{readFiles(e.target.files,mergeData);e.target.value="";});
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+
+/* ===================== sample board (fictional) ===================== */
+const SAMPLE=(()=>{const o1="o-ridge",o2="o-patriot",o3="o-key",m11="f-m211",m12="f-m212",m13="f-m213",m21="f-m221",m22="f-m222",m23="f-m223",pp="f-m23",pr="f-m24";
+ const F=(id,label,ev,o,f,type,ref,secM,text,impact,disp,note)=>({id,label,evaluator:ev,offerorId:o,factorId:f,type,ref,secM,text,impact,disp:disp||"",dispNote:note||""});
+ const R=(rating,risk,just)=>({rating,risk,just});
+ return{app:"kthq-evaluation-board",version:1,mode:"co",evaluator:"",
+ meta:{sol:"FA0000-27-R-0001 (sample)",title:"Base Grounds Maintenance Services (fictional sample)",process:"Subjective tradeoff",
+  basis:"Best value tradeoff. M.2.1 Technical is more important than M.2.2 Management; the subfactors within each factor are of equal importance. Technical and Management combined are more important than Past Performance. All non-price factors combined are approximately equal to Price. M.2.2.3 Safety Plan is rated Acceptable/Unacceptable; an Unacceptable rating makes the proposal unawardable.",recency:"Performance within 5 years before the proposal due date"},
+ offerors:[{id:o1,name:"Ridgeline Grounds LLC"},{id:o2,name:"Patriot Turf Services"},{id:o3,name:"Keystone Facility Solutions"}],
+ factors:[
+  {id:m11,code:"M.2.1.1",name:"Technical: Mowing and Trimming",sectionM:"The Government will evaluate the approach to mowing, trimming and edging across all PWS service areas, including how the offeror meets PWS 3.2 frequencies year-round.",method:"t3",importance:"Technical subfactors equal; Technical most important"},
+  {id:m12,code:"M.2.1.2",name:"Technical: Severe Weather Response",sectionM:"The Government will evaluate the approach to storm debris removal and road clearing against the PWS 3.6 4-hour response standard.",method:"t3",importance:"Technical subfactors equal; Technical most important"},
+  {id:m13,code:"M.2.1.3",name:"Technical: Seasonal Services",sectionM:"The Government will evaluate the approach to PWS 3.4 seasonal services, including leaf removal, aeration and seasonal plantings.",method:"t3",importance:"Technical subfactors equal; Technical most important"},
+  {id:m21,code:"M.2.2.1",name:"Management: Staffing and Supervision",sectionM:"The Government will evaluate the staffing plan and supervision structure for their ability to meet PWS requirements in every season.",method:"t3",importance:"Management subfactors equal; Management second"},
+  {id:m22,code:"M.2.2.2",name:"Management: Quality Control and Phase-In",sectionM:"The Government will evaluate the quality control plan and the phase-in plan, assessing technical merit and risk separately.",method:"t2a",importance:"Management subfactors equal; Management second"},
+  {id:m23,code:"M.2.2.3",name:"Management: Safety Plan",sectionM:"The Government will evaluate whether the safety plan addresses each element of PWS 1.8.",method:"c1",importance:"Management subfactors equal; Management second"},
+  {id:pp,code:"M.2.3",name:"Past Performance",sectionM:"The Government will assess recent and relevant past performance to determine a performance confidence assessment.",method:"pp5",importance:"Third"},
+  {id:pr,code:"M.2.4",name:"Price",sectionM:"Total evaluated price is the sum of the base and all option periods, evaluated for reasonableness.",method:"price",importance:"Approximately equal to all non-price factors combined"}],
+ findings:[
+  F("s1","JS-001","Jane Smith",o1,m11,"Significant strength","Vol II, p. 12, para 2.3","M.2.1.1","Proposes GPS-tracked mowing crews with a live service map the COR can view, and a 48-hour re-service guarantee on any area the COR flags as missed.","Gives the COR real-time verification of PWS 3.2 frequencies without site visits, and a defined fix time well inside the PWS 5-day correction standard. Lowers the risk of missed areas going unaddressed.","Accepted"),
+  F("s2","JS-002","Jane Smith",o1,m12,"Strength","Vol II, p. 15, para 2.6","M.2.1.2","Commits a dedicated storm crew on 2-hour call during the PWS 3.6 severe weather season, with pre-staged chippers on base.","Exceeds the PWS 3.6 4-hour response standard. Faster debris clearance keeps flightline access roads and base entry points open after storms.","Accepted"),
+  F("s3","MR-001","Mark Rivera",o1,m11,"Weakness","Vol II, p. 18, para 2.9","M.2.1.1","Proposes reduced trimming around building perimeters during the November to March period without addressing PWS 3.2.4, which keeps the trimming frequency year-round.","Increases risk that perimeter trimming falls below the PWS 3.2.4 frequency in winter months.","Revised","Board narrowed to perimeter trimming only."),
+  F("s4","MR-002","Mark Rivera",o1,m11,"Strength","Vol II, p. 12, para 2.3","M.2.1.1","GPS-tracked crews with COR access to service map.","Real-time verification.","Merged","Merged into JS-001."),
+  F("s5","MR-003","Mark Rivera",o1,m21,"Strength","Vol III, p. 4, para 1.2","M.2.2.1","Names an on-site project manager with 9 years managing grounds contracts of similar size, available full time from day one.","Experienced, dedicated on-site management lowers the risk of performance gaps during phase-in and gives the COR a single point of contact.","Accepted"),
+  F("s6","JS-003","Jane Smith",o1,m21,"Uncertainty","Vol III, p. 9, para 3.1","M.2.2.1","Staffing table shows 14 FTEs on p. 9 but the narrative on p. 11 states 12 FTEs.","","Not accepted","Resolved through clarification: offeror confirmed 14 FTEs; the 12 on p. 11 was a typographical error."),
+  F("s7","JS-004","Jane Smith",o2,m11,"Strength","Vol II, p. 7, para 1.4","M.2.1.1","Proposes mowing frequencies that match PWS 3.2 for all areas and adds an extra mowing of the base entry areas before scheduled distinguished visitor events.","Exceeds PWS 3.2 in high-visibility areas at no added cost.","Accepted"),
+  F("s8","MR-004","Mark Rivera",o2,m12,"Significant weakness","Vol II, p. 10, para 1.8","M.2.1.2","Severe weather approach relies on subcontracted tree service with a next-business-day response.","Does not meet the PWS 3.6 4-hour response standard as written, appreciably increasing risk that storm debris blocks base roads.","Accepted"),
+  F("s9","JS-005","Jane Smith",o2,m22,"Weakness","Vol III, p. 6, para 2.2","M.2.2.2","Quality control plan inspects 10 percent of service areas per week but does not say how deficiencies found are tracked to correction.","Increases risk that defects found in QC are not corrected within PWS timelines.","Accepted"),
+  F("s10","JS-006","Jane Smith",o3,m13,"Deficiency","Vol II, p. 5, para 1.1","M.2.1.3","Proposal omits the PWS 3.4 seasonal leaf removal service entirely.","Material failure to meet a Government requirement. PWS 3.4 is a required service.","Accepted"),
+  F("s11","MR-005","Mark Rivera",o3,m11,"Strength","Vol II, p. 8, para 1.5","M.2.1.1","Proposes battery-electric trimmers and blowers for areas within 100 feet of occupied buildings.","Reduces noise near occupied facilities, an advantage to building occupants beyond PWS requirements.","Not accepted","Board found this does not exceed a stated requirement in a way that benefits the Government under M.2.1.1."),
+  F("s12","MR-006","Mark Rivera",o3,m22,"Strength","Vol III, p. 3, para 1.1","M.2.2.2","Phase-in plan transitions incumbent employees with a 30-day overlap and right-of-first-refusal offers.","Lowers phase-in risk by retaining staff familiar with base service areas.","Accepted"),
+  F("s13","JS-007","Jane Smith",o1,m13,"Strength","Vol II, p. 21, para 3.1","M.2.1.3","Proposes two additional leaf removal cycles in November beyond the PWS 3.4 schedule.","Keeps storm drains and walkways clear during peak leaf fall, lowering slip and drainage risk beyond the PWS 3.4 standard.","Accepted"),
+  F("s14","MR-007","Mark Rivera",o1,m22,"Strength","Vol III, p. 7, para 2.4","M.2.2.2","Quality control plan adds weekly joint inspections with the COR and a corrective action log shared through the live service map.","Gives the Government direct visibility into defect correction, reducing the risk that PWS correction timelines slip.","Accepted"),
+  F("s15","JS-008","Jane Smith",o2,m21,"Weakness","Vol III, p. 5, para 1.6","M.2.2.1","Staffing plan sets one supervisor for every 12 crew members during the May to September peak season, with no relief supervisor named.","Increases risk of uncorrected work during peak season, when one supervisor covers all service areas.","Accepted"),
+  F("s16","MR-008","Mark Rivera",o3,m12,"Strength","Vol II, p. 9, para 1.7","M.2.1.2","Proposes a 3-hour severe weather response using an on-base equipment yard with pre-positioned chippers and loaders.","Exceeds the PWS 3.6 4-hour standard, restoring base road access sooner after storms.","Accepted"),
+  F("s17","JS-009","Jane Smith",o3,m21,"Strength","Vol III, p. 2, para 1.3","M.2.2.1","Assigns a full-time ISA-certified arborist to the on-site team.","Reduces the risk of improper tree work and storm damage from unhealthy trees, an advantage beyond PWS staffing minimums.","Accepted")],
+ ratings:{
+  [o1+"|"+m11]:R("Outstanding","","Exceptional approach with one significant strength (JS-001). The winter perimeter trimming weakness (MR-001) is limited in scope. Risk of unsuccessful performance is low."),
+  [o1+"|"+m12]:R("Good","","Thorough approach with one strength (JS-002) that exceeds the PWS 3.6 response standard. Risk of unsuccessful performance is low."),
+  [o1+"|"+m13]:R("Good","","Thorough approach with one strength (JS-007) for added leaf removal cycles. Risk of unsuccessful performance is low."),
+  [o1+"|"+m21]:R("Good","","One strength (MR-003) for an experienced, full-time project manager. The staffing count uncertainty (JS-003) was resolved through clarification. Risk of unsuccessful performance is low."),
+  [o1+"|"+m22]:R("Good","Low","Thorough quality control approach with one strength (MR-007) that gives the Government direct visibility into corrective actions."),
+  [o1+"|"+m23]:R("Acceptable","","Safety plan addresses every element of PWS 1.8. No findings."),
+  [o2+"|"+m11]:R("Good","","One strength (JS-004) for added mowing of high-visibility areas. Risk of unsuccessful performance is low to moderate."),
+  [o2+"|"+m12]:R("Marginal","","The next-business-day severe weather response (MR-004) does not meet PWS 3.6 as written and creates high risk of unsuccessful performance."),
+  [o2+"|"+m13]:R("Acceptable","","Seasonal services approach meets PWS 3.4 frequencies. No strengths or weaknesses identified."),
+  [o2+"|"+m21]:R("Acceptable","","Adequate staffing approach. The peak-season supervision weakness (JS-008) presents no worse than moderate risk."),
+  [o2+"|"+m22]:R("Acceptable","Moderate","Adequate quality control approach. The correction-tracking weakness (JS-005) presents moderate risk that defects are not corrected within PWS timelines."),
+  [o2+"|"+m23]:R("Acceptable","","Safety plan addresses every element of PWS 1.8. No findings."),
+  [o3+"|"+m11]:R("Acceptable","","Mowing and trimming approach meets PWS 3.2 frequencies. The battery-electric equipment item (MR-005) was not accepted as a strength."),
+  [o3+"|"+m12]:R("Good","","One strength (MR-008) for a 3-hour storm response that exceeds PWS 3.6. Risk of unsuccessful performance is low."),
+  [o3+"|"+m13]:R("Unacceptable","","Omits the PWS 3.4 seasonal leaf removal service (JS-006), a deficiency. The proposal does not meet requirements and is unawardable as submitted."),
+  [o3+"|"+m21]:R("Good","","One strength (JS-009) for a full-time certified arborist on site. Risk of unsuccessful performance is low to moderate."),
+  [o3+"|"+m22]:R("Good","Low","One strength (MR-006) for a phase-in plan that retains incumbent staff with a 30-day overlap."),
+  [o3+"|"+m23]:R("Acceptable","","Safety plan addresses every element of PWS 1.8. No findings.")},
+ ppRefs:[
+  {id:"r1",offerorId:o1,contract:"FA0001-22-C-0101",source:"CPARS",recent:"Yes",relevancy:"Very Relevant",quality:"Very Good",scope:"Grounds maintenance at a comparable base, similar acreage and service areas."},
+  {id:"r2",offerorId:o1,contract:"W900XX-21-C-0044",source:"CPARS",recent:"Yes",relevancy:"Relevant",quality:"Exceptional",scope:"Grounds and pavement clearing, about 60 percent of this effort's size."},
+  {id:"r3",offerorId:o2,contract:"N00000-23-C-0210",source:"PPQ",recent:"Yes",relevancy:"Somewhat Relevant",quality:"Satisfactory",scope:"Landscaping at a smaller installation; no severe weather response requirement."},
+  {id:"r4",offerorId:o3,contract:"FA0002-20-C-0333",source:"CPARS",recent:"Yes",relevancy:"Very Relevant",quality:"Satisfactory",scope:"Grounds maintenance of similar size and complexity."}],
+ ppConf:{
+  [o1]:{value:"Substantial Confidence",rationale:"Two recent references, one very relevant and one relevant, rated Very Good and Exceptional. No adverse information."},
+  [o2]:{value:"Satisfactory Confidence",rationale:"One recent, somewhat relevant reference rated Satisfactory."},
+  [o3]:{value:"Satisfactory Confidence",rationale:"One recent, very relevant reference rated Satisfactory."}},
+ price:{
+  [o1]:{tep:"4385000",tech:["Comparison of proposed prices","Comparison to IGCE"],fr:"Yes",notes:"Within 4 percent of the IGCE."},
+  [o2]:{tep:"3920000",tech:["Comparison of proposed prices","Comparison to IGCE"],fr:"Yes",notes:"Lowest price; 7 percent below the IGCE."},
+  [o3]:{tep:"4110000",tech:["Comparison of proposed prices"],fr:"Yes",notes:"Within 2 percent of the IGCE."}},
+ htro:{}};})();
+
+render();
+</script>
+</body>
+</html>
