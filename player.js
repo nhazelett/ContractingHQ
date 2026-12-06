@@ -2608,7 +2608,6 @@ input[type=range].cfm-sb-vol-slider::-webkit-slider-thumb {
     'tools.html',
     'pws-builder.html',
     'far-comparator.html',
-    'templates.html',
     'market-research-tool.html',
     'palt-builder.html',
     'preflight.html',
