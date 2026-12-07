@@ -2606,7 +2606,6 @@ input[type=range].cfm-sb-vol-slider::-webkit-slider-thumb {
   var SOFT_NAV_PAGES = [
     'index.html',
     'tools.html',
-    'pws-builder.html',
     'far-comparator.html',
     'templates.html',
     'market-research-tool.html',
