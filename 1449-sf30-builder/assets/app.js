@@ -462,7 +462,7 @@ const sampleState = {
     requisitionNumber: "F2D3JC-F9-20XX-0001",
     projectNumber: "",
     modType: "supplemental",
-    authority: "FAR 52.212-4(c)",
+    authority: "FAR 52.212-4(d)",
     contractorSignatureRequired: true,
     returnCopies: "0",
     description: "The purpose of this modification is to update the contract in accordance with the changes described below.\n\nA. Section B is modified to reflect the revised CLIN structure and/or funding shown in this modification.\n\nB. Section G is modified to reflect the accounting and appropriation data in Block 12.\n\nExcept as provided herein, all terms and conditions of the contract remain unchanged and in full force and effect."
@@ -640,10 +640,10 @@ function randomizeModNumber() {
 
 function defaultModAuthority(type) {
   const authorities = {
-    administrative: "FAR 43.103(b)",
-    supplemental: "FAR 52.212-4(c)",
+    administrative: "FAR 43.203(b)",
+    supplemental: "FAR 52.212-4(d)",
     unilateral: "FAR 52.243-1",
-    other: "FAR 43.103"
+    other: "FAR 43.203"
   };
   return authorities[type] || authorities.supplemental;
 }
