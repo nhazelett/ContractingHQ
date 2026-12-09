@@ -1,5 +1,5 @@
 window.KTHQ_GAO_DATA = {
-  "generatedAt": "2026-12-08T19:41:55.529Z",
+  "generatedAt": "2026-12-09T22:42:00.005Z",
   "source": {
     "name": "U.S. Government Accountability Office",
     "rssUrl": "https://www.gao.gov/rss/reportslegal.xml",
@@ -7,10 +7,10 @@ window.KTHQ_GAO_DATA = {
   },
   "note": "Automated KTHQ GAO protest watch. Official synopsis/digest text comes from GAO sources when available. Practitioner notes are deterministic triage prompts, not legal advice.",
   "stats": {
-    "total": 10,
+    "total": 11,
     "latestDecisionDate": "2026-12-07",
     "sustained": 1,
-    "denied": 7,
+    "denied": 8,
     "dismissed": 1,
     "mixed": 1,
     "unclassified": 0,
@@ -23,11 +23,11 @@ window.KTHQ_GAO_DATA = {
       "recentPage": {
         "ok": true,
         "url": "https://www.gao.gov/legal/bid-protests/recent",
-        "parsedOutcomes": 18
+        "parsedOutcomes": 21
       },
       "productPages": {
-        "attempted": 10,
-        "enriched": 10,
+        "attempted": 11,
+        "enriched": 11,
         "blocked": 0
       },
       "legacyCache": {
@@ -173,6 +173,37 @@ window.KTHQ_GAO_DATA = {
       "tags": [
         "Evaluation",
         "Solicitation terms",
+        "Small business"
+      ],
+      "practitionerNote": "Evaluation records need traceable reasoning. The file should show what the evaluators read, why it mattered, and how the same standard was applied across offerors.",
+      "sourceStatus": "product-page",
+      "sourceStatusLabel": "Product page enriched"
+    },
+    {
+      "id": "B-424705.2,B-424705.3,B-424705.4",
+      "caseName": "IT Concepts, Inc. d/b/a Kentro",
+      "title": "IT Concepts, Inc. d/b/a Kentro",
+      "bNumbers": [
+        "B-424705.2",
+        "B-424705.3",
+        "B-424705.4"
+      ],
+      "bNumberText": "B-424705.2, B-424705.3, B-424705.4",
+      "link": "https://www.gao.gov/products/b-424705.2%2Cb-424705.3%2Cb-424705.4",
+      "publicationDate": "2026-12-09",
+      "decisionDate": "2026-11-19",
+      "displayDate": "Nov 19, 2026",
+      "outcome": "denied",
+      "outcomeLabel": "Denied",
+      "outcomeSource": "GAO product page",
+      "decisionLine": "We deny the protest.",
+      "officialSynopsis": "IT Concepts, Inc. d/b/a Kentro, a small business of McLean, Virginia, protests the establishment of multiple-award blanket purchase agreements (BPAs)...",
+      "highlights": "",
+      "digest": "1. Protest challenging the agency's evaluation of quotations is denied where the evaluation was reasonable and in accordance with the terms of the solicitation and does not reflect disparate treatment. 2. Protest alleging that the awardees' quotations contained material misrepresentations regarding proposed key personnel is denied where the protester has not demonstrated that the alleged misrepresentations were material. 3. Protest challenging the adequacy of the documentation of the evaluation and tradeoff decision is denied where the record demonstrates that the agency sufficiently documented its judgments and conclusions.",
+      "tags": [
+        "Evaluation",
+        "Solicitation terms",
+        "Staffing",
         "Small business"
       ],
       "practitionerNote": "Evaluation records need traceable reasoning. The file should show what the evaluators read, why it mattered, and how the same standard was applied across offerors.",
