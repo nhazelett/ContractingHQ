@@ -1,6 +1,6 @@
 window.KTHQ_FEDREG_DATA = {
-  "generatedAt": "2026-12-11T00:01:55.802Z",
-  "since": "2025-06-19",
+  "generatedAt": "2026-12-12T00:29:27.436Z",
+  "since": "2025-06-20",
   "source": {
     "name": "Federal Register API",
     "url": "https://www.federalregister.gov/developers/documentation/api/v1",
