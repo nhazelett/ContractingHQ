@@ -1,5 +1,5 @@
 window.KTHQ_GAO_DATA = {
-  "generatedAt": "2026-12-16T03:04:49.538Z",
+  "generatedAt": "2026-12-16T18:15:02.478Z",
   "source": {
     "name": "U.S. Government Accountability Office",
     "rssUrl": "https://www.gao.gov/rss/reportslegal.xml",
@@ -7,12 +7,12 @@ window.KTHQ_GAO_DATA = {
   },
   "note": "Automated KTHQ GAO protest watch. Official synopsis/digest text comes from GAO sources when available. Practitioner notes are deterministic triage prompts, not legal advice.",
   "stats": {
-    "total": 11,
-    "latestDecisionDate": "2026-12-14",
+    "total": 12,
+    "latestDecisionDate": "2026-12-15",
     "sustained": 1,
     "denied": 8,
     "dismissed": 1,
-    "mixed": 1,
+    "mixed": 2,
     "unclassified": 0,
     "sourceStatus": {
       "rss": {
@@ -26,8 +26,8 @@ window.KTHQ_GAO_DATA = {
         "parsedOutcomes": 17
       },
       "productPages": {
-        "attempted": 11,
-        "enriched": 11,
+        "attempted": 12,
+        "enriched": 12,
         "blocked": 0
       },
       "legacyCache": {
@@ -36,6 +36,36 @@ window.KTHQ_GAO_DATA = {
     }
   },
   "items": [
+    {
+      "id": "B-424343.6,B-424343.8",
+      "caseName": "Applied Training Solutions, LLC",
+      "title": "Applied Training Solutions, LLC",
+      "bNumbers": [
+        "B-424343.6",
+        "B-424343.8"
+      ],
+      "bNumberText": "B-424343.6, B-424343.8",
+      "link": "https://www.gao.gov/products/b-424343.6%2Cb-424343.8",
+      "publicationDate": "2026-12-16",
+      "decisionDate": "2026-12-15",
+      "displayDate": "Dec 15, 2026",
+      "outcome": "mixed",
+      "outcomeLabel": "Mixed",
+      "outcomeSource": "GAO product page",
+      "decisionLine": "We deny the protest in part and dismiss it in part.",
+      "officialSynopsis": "Applied Training Solutions, LLC (ATS), a small business of Greensburg, Pennsylvania, protests the award of a contract to Ops Tech Alliance, LLC (OTA)...",
+      "highlights": "",
+      "digest": "1. Protest challenging the evaluation of the protester's price proposal is denied where the protester failed to include information in its proposal required by the solicitation and where the agency's evaluation was reasonable and consistent with the solicitation. 2. Protester is not an interested party to challenge the agency's remaining evaluation conclusions where its proposal was eliminated from award consideration based on its noncompliant price proposal, and there were eligible intervening offerors whose proposals were unchallenged.",
+      "tags": [
+        "Evaluation",
+        "Solicitation terms",
+        "Price / cost",
+        "Small business"
+      ],
+      "practitionerNote": "Evaluation records need traceable reasoning. The file should show what the evaluators read, why it mattered, and how the same standard was applied across offerors.",
+      "sourceStatus": "product-page",
+      "sourceStatusLabel": "Product page enriched"
+    },
     {
       "id": "B-424862",
       "caseName": "Integrated Facilities Construction Corp.",
