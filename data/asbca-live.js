@@ -1,5 +1,5 @@
 window.KTHQ_ASBCA_DATA = {
-  "generatedAt": "2026-12-16T18:32:45.650008+00:00",
+  "generatedAt": "2026-12-17T14:41:46.058183+00:00",
   "source": {
     "name": "Armed Services Board of Contract Appeals",
     "decisionsUrl": "https://www.asbca.mil/Decisions/2026/"
@@ -7,16 +7,15 @@ window.KTHQ_ASBCA_DATA = {
   "note": "Automated KTHQ ASBCA decision watch. Official excerpts are extracted from ASBCA PDF text when available. Practitioner prompts are deterministic triage notes, not legal advice.",
   "stats": {
     "total": 18,
-    "latestDecisionDate": "2026-11-20",
-    "downloadedPdfs": 15,
-    "metadataOnly": 3,
+    "latestDecisionDate": "2026-11-24",
+    "downloadedPdfs": 17,
+    "metadataOnly": 1,
     "outcomes": {
-      "unclassified": 3,
-      "sustained": 2,
       "dismissed": 9,
-      "settled": 2,
-      "procedural": 1,
-      "denied": 1
+      "unclassified": 2,
+      "settled": 3,
+      "sustained": 2,
+      "procedural": 2
     },
     "sourceStatus": {
       "decisionsPage": {
@@ -25,14 +24,60 @@ window.KTHQ_ASBCA_DATA = {
         "readerUrl": "https://r.jina.ai/http://r.jina.ai/http://https://www.asbca.mil/Decisions/2026/",
         "mode": "reader-markdown",
         "error": "",
-        "linksFound": 253,
+        "linksFound": 255,
         "linksUsed": 18
       }
     }
   },
   "items": [
     {
-      "id": "2026-11-20-boeing-company-0",
+      "id": "2026-11-24-momshe-s-cleaners-llc-1",
+      "caseName": "Momshe's Cleaners LLC",
+      "caseNumberText": "ASBCA No. 64221",
+      "caseNumbers": [
+        "ASBCA No. 64221"
+      ],
+      "decisionDate": "2026-11-24",
+      "displayDate": "Nov 24, 2026",
+      "decisionType": "Dismissal",
+      "outcome": "dismissed",
+      "outcomeLabel": "Dismissed",
+      "judge": "Hamady",
+      "officialExcerpt": "The dispute has been settled. The appeal is dismissed with prejudice.",
+      "tags": [
+        "Settlement"
+      ],
+      "practitionerPrompt": "Settlement dismissals are final off-ramps. Confirm authority to settle, make release language clear, and document why the appeal can be dismissed.",
+      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/64221%20Momshe's%20Cleaners%20LLC%2011.24.26%20Dismissal.pdf?ver=0oTdOTyITSi-of2GbM7qJQ%3d%3d",
+      "filename": "64221 Momshe's Cleaners LLC 11.24.26 Dismissal.pdf",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-11-24-m-a-mortenson-company-0",
+      "caseName": "M.A. Mortenson Company",
+      "caseNumberText": "ASBCA No. 64701",
+      "caseNumbers": [
+        "ASBCA No. 64701"
+      ],
+      "decisionDate": "2026-11-24",
+      "displayDate": "Nov 24, 2026",
+      "decisionType": "Dismissal",
+      "outcome": "unclassified",
+      "outcomeLabel": "Read Decision",
+      "judge": "Wilson",
+      "officialExcerpt": "Appellant requested a dismissal with prejudice of this appeal prior to filing its complaint. Accordingly, it is dismissed from the Board's docket with prejudice.",
+      "tags": [],
+      "practitionerPrompt": "No current holding has been verified. Consult the official PDF.",
+      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/64701%20M.A.%20Mortenson%20Company%2011.24.26%20Dismissal.pdf?ver=FuJ2VwfQN4gjF6D-g3Bdfg%3d%3d",
+      "filename": "64701 M.A. Mortenson Company 11.24.26 Dismissal.pdf",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-11-20-boeing-company-2",
       "caseName": "Boeing Company",
       "caseNumberText": "ASBCA No. 64456-ADR",
       "caseNumbers": [
@@ -40,21 +85,24 @@ window.KTHQ_ASBCA_DATA = {
       ],
       "decisionDate": "2026-11-20",
       "displayDate": "Nov 20, 2026",
-      "decisionType": "ADR",
-      "outcome": "unclassified",
-      "outcomeLabel": "Read Decision",
+      "decisionType": "Consent judgment",
+      "outcome": "settled",
+      "outcomeLabel": "Settled",
       "judge": "McLish",
-      "officialExcerpt": "No verified current disposition excerpt available. Open the official PDF for the Board's reasoning.",
-      "tags": [],
-      "practitionerPrompt": "No current holding has been verified. Consult the official PDF.",
+      "officialExcerpt": "It is the Board's decision, pursuant to 41 U.S.C. \u00a7\u00a7 7105(e), 7108(b), and the parties' stipulation request and agreement, that the appeal is sustained. In the nature of a consent judgment, the Board makes a monetary award to appellant in the amount of $15,000,000. This amount is inclusive of Contract Disputes Act interest. No further interest shall be paid.",
+      "tags": [
+        "Settlement",
+        "CDA process"
+      ],
+      "practitionerPrompt": "Consent judgments are a practical off-ramp. Use them when exposure is clear and the negotiated number is better than continued litigation.",
       "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/64456-ADR%20Boeing%20Company%2011.20.26%20ConJudg.pdf?ver=2Jzae_D5DV0GOvHkQD46ZQ%3d%3d",
       "filename": "64456-ADR Boeing Company 11.20.26 ConJudg.pdf",
-      "sourceStatus": "metadata-only",
-      "sourceStatusLabel": "ASBCA index metadata",
-      "sourceError": "ASBCA opinion heading missing."
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
     },
     {
-      "id": "2026-11-17-flatiron-dragados-sukut-joint-venture-1",
+      "id": "2026-11-17-flatiron-dragados-sukut-joint-venture-3",
       "caseName": "Flatiron/Dragados/Sukut Joint Venture",
       "caseNumberText": "ASBCA No. 62970",
       "caseNumbers": [
@@ -76,7 +124,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-ocean-construction-services-inc--6",
+      "id": "2026-11-16-ocean-construction-services-inc--8",
       "caseName": "Ocean Construction Services, Inc.",
       "caseNumberText": "ASBCA Nos. 63392, 63393, 63394, 63537, 63860",
       "caseNumbers": [
@@ -104,7 +152,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-monmouth-solutions-inc--2",
+      "id": "2026-11-16-monmouth-solutions-inc--4",
       "caseName": "Monmouth Solutions, Inc.",
       "caseNumberText": "ASBCA No. 64626",
       "caseNumbers": [
@@ -128,7 +176,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-flatland-realty-llc-5",
+      "id": "2026-11-16-flatland-realty-llc-7",
       "caseName": "Flatland Realty, LLC",
       "caseNumberText": "ASBCA No. 63409",
       "caseNumbers": [
@@ -152,7 +200,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-data-monitor-systems-inc--3",
+      "id": "2026-11-16-data-monitor-systems-inc--5",
       "caseName": "Data Monitor Systems, Inc.",
       "caseNumberText": "ASBCA No. 64449",
       "caseNumbers": [
@@ -177,7 +225,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-bowen-engineering-corporation-4",
+      "id": "2026-11-16-bowen-engineering-corporation-6",
       "caseName": "Bowen Engineering Corporation",
       "caseNumberText": "ASBCA No. 63976-ADR",
       "caseNumbers": [
@@ -202,7 +250,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-12-nichom-llc-7",
+      "id": "2026-11-12-nichom-llc-9",
       "caseName": "Nichom, LLC",
       "caseNumberText": "ASBCA No. 64614",
       "caseNumbers": [
@@ -211,20 +259,20 @@ window.KTHQ_ASBCA_DATA = {
       "decisionDate": "2026-11-12",
       "displayDate": "Nov 12, 2026",
       "decisionType": "Decision",
-      "outcome": "unclassified",
-      "outcomeLabel": "Read Decision",
+      "outcome": "procedural",
+      "outcomeLabel": "Motion / partial ruling",
       "judge": "Herzfeld",
-      "officialExcerpt": "No verified current disposition excerpt available. Open the official PDF for the Board's reasoning.",
+      "officialExcerpt": "For the foregoing reasons, we deny Nichom's appeal.",
       "tags": [],
-      "practitionerPrompt": "No current holding has been verified. Consult the official PDF.",
+      "practitionerPrompt": "This is a motion or partial ruling, not necessarily the final outcome of the appeal. Read the current order and reasoning before applying it.",
       "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=xFNjwblgPaY%3d&portalid=143",
       "filename": "LinkClick.aspx",
-      "sourceStatus": "metadata-only",
-      "sourceStatusLabel": "ASBCA index metadata",
-      "sourceError": "ASBCA opinion heading missing."
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
     },
     {
-      "id": "2026-11-09-yang-enterprises-inc--8",
+      "id": "2026-11-09-yang-enterprises-inc--10",
       "caseName": "Yang Enterprises, Inc.",
       "caseNumberText": "ASBCA Nos. 64049, 64322, 64344, 64653",
       "caseNumbers": [
@@ -249,7 +297,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": "Reader returned an error page, not a verified opinion."
     },
     {
-      "id": "2026-11-03-tuthbit-sakhour-for-contracting-10",
+      "id": "2026-11-03-tuthbit-sakhour-for-contracting-12",
       "caseName": "Tuthbit Sakhour for Contracting",
       "caseNumberText": "ASBCA No. 64637",
       "caseNumbers": [
@@ -273,7 +321,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-03-l3harris-technologies-inc--12",
+      "id": "2026-11-03-l3harris-technologies-inc--14",
       "caseName": "L3Harris Technologies, Inc.",
       "caseNumberText": "ASBCA No. 64345",
       "caseNumbers": [
@@ -297,7 +345,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-03-dependable-on-site-scan-shred-inc--11",
+      "id": "2026-11-03-dependable-on-site-scan-shred-inc--13",
       "caseName": "Dependable On-Site Scan & Shred Inc.",
       "caseNumberText": "ASBCA No. 64502",
       "caseNumbers": [
@@ -321,7 +369,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-03-caci-international-inc--9",
+      "id": "2026-11-03-caci-international-inc--11",
       "caseName": "CACI International, Inc.",
       "caseNumberText": "ASBCA No. 63663",
       "caseNumbers": [
@@ -345,7 +393,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-30-valiant-integrated-services-llc-13",
+      "id": "2026-10-30-valiant-integrated-services-llc-15",
       "caseName": "Valiant Integrated Services, LLC",
       "caseNumberText": "ASBCA No. 63808",
       "caseNumbers": [
@@ -367,7 +415,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-30-gilbane-federal-15",
+      "id": "2026-10-30-gilbane-federal-17",
       "caseName": "Gilbane Federal",
       "caseNumberText": "ASBCA Nos. 64404, 64405",
       "caseNumbers": [
@@ -392,7 +440,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-10-30-cuebid-technologies-inc--14",
+      "id": "2026-10-30-cuebid-technologies-inc--16",
       "caseName": "CueBid Technologies Inc.",
       "caseNumberText": "ASBCA No. 64695",
       "caseNumbers": [
@@ -412,52 +460,6 @@ window.KTHQ_ASBCA_DATA = {
       "practitionerPrompt": "Check the claim before the final decision: sum certain, certification, privity, and whether the contractor actually presented the same claim to the CO.",
       "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/64695%20CueBid%20Technologies%2010.30.26.pdf?ver=GdyRT7r1QrsqU3dluz5ksQ%3d%3d",
       "filename": "64695 CueBid Technologies 10.30.26.pdf",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-10-28-novel-construction-llc-17",
-      "caseName": "Novel Construction, LLC",
-      "caseNumberText": "ASBCA No. 64396",
-      "caseNumbers": [
-        "ASBCA No. 64396"
-      ],
-      "decisionDate": "2026-10-28",
-      "displayDate": "Oct 28, 2026",
-      "decisionType": "Decision",
-      "outcome": "denied",
-      "outcomeLabel": "Denied",
-      "judge": "Stinson",
-      "officialExcerpt": "For these reasons, the appeal is denied.",
-      "tags": [],
-      "practitionerPrompt": "Denied appeals are useful file-discipline examples. Look for what evidence the Board expected and what the appellant could not prove.",
-      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/64396%20Novel%20Constr.%20LLC%2010.28.26%20Decision.pdf?ver=b8GopdlRjlCIP8CXIcUTtQ%3d%3d",
-      "filename": "64396 Novel Constr. LLC 10.28.26 Decision.pdf",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-10-28-flynn-afghanistan-construction-16",
-      "caseName": "Flynn Afghanistan Construction",
-      "caseNumberText": "ASBCA No. 63981",
-      "caseNumbers": [
-        "ASBCA No. 63981"
-      ],
-      "decisionDate": "2026-10-28",
-      "displayDate": "Oct 28, 2026",
-      "decisionType": "Dismissal",
-      "outcome": "dismissed",
-      "outcomeLabel": "Dismissed",
-      "judge": "Wilson",
-      "officialExcerpt": "The dispute has been settled. The appeal is dismissed with prejudice.",
-      "tags": [
-        "Settlement"
-      ],
-      "practitionerPrompt": "Settlement dismissals are final off-ramps. Confirm authority to settle, make release language clear, and document why the appeal can be dismissed.",
-      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/63981%20Flynn%20Afghanistan%20Construction%2010.28.26%20Dismissal.pdf?ver=ihQ4KxtL8OLnt1lRbv51Hw%3d%3d",
-      "filename": "63981 Flynn Afghanistan Construction 10.28.26 Dismissal.pdf",
       "sourceStatus": "reader-extracted",
       "sourceStatusLabel": "ASBCA PDF text extracted",
       "sourceError": ""
