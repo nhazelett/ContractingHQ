@@ -1,5 +1,5 @@
 window.KTHQ_GAO_DATA = {
-  "generatedAt": "2026-12-17T14:33:31.860Z",
+  "generatedAt": "2026-12-18T14:16:39.959Z",
   "source": {
     "name": "U.S. Government Accountability Office",
     "rssUrl": "https://www.gao.gov/rss/reportslegal.xml",
@@ -7,11 +7,11 @@ window.KTHQ_GAO_DATA = {
   },
   "note": "Automated KTHQ GAO protest watch. Official synopsis/digest text comes from GAO sources when available. Practitioner notes are deterministic triage prompts, not legal advice.",
   "stats": {
-    "total": 12,
+    "total": 11,
     "latestDecisionDate": "2026-12-15",
     "sustained": 1,
     "denied": 8,
-    "dismissed": 1,
+    "dismissed": 0,
     "mixed": 2,
     "unclassified": 0,
     "sourceStatus": {
@@ -26,8 +26,8 @@ window.KTHQ_GAO_DATA = {
         "parsedOutcomes": 17
       },
       "productPages": {
-        "attempted": 12,
-        "enriched": 12,
+        "attempted": 11,
+        "enriched": 11,
         "blocked": 0
       },
       "legacyCache": {
@@ -232,34 +232,6 @@ window.KTHQ_GAO_DATA = {
         "Orders / IDIQ"
       ],
       "practitionerNote": "Evaluation records need traceable reasoning. The file should show what the evaluators read, why it mattered, and how the same standard was applied across offerors.",
-      "sourceStatus": "product-page",
-      "sourceStatusLabel": "Product page enriched"
-    },
-    {
-      "id": "B-424786",
-      "caseName": "Pioneer HUBZone Innovators, LLC",
-      "title": "Pioneer HUBZone Innovators, LLC",
-      "bNumbers": [
-        "B-424786"
-      ],
-      "bNumberText": "B-424786",
-      "link": "https://www.gao.gov/products/b-424786",
-      "publicationDate": "2026-12-03",
-      "decisionDate": "2026-11-30",
-      "displayDate": "Nov 30, 2026",
-      "outcome": "dismissed",
-      "outcomeLabel": "Dismissed",
-      "outcomeSource": "GAO product page",
-      "decisionLine": "We dismiss the protest.",
-      "officialSynopsis": "Pioneer HUBZone Innovators, LLC (PHI), a small business of Baltimore, Maryland, protests Defense Information System Agency's (DISA) issuance of...",
-      "highlights": "",
-      "digest": "Protest challenging the terms of a task order solicitation alleging that it violates Revolutionary Federal Acquisition Regulation (FAR) Overhaul (RFO) part 12 is dismissed for lack of jurisdiction where the estimated value of the task order is below the dollar threshold for Government Accountability Office jurisdiction.",
-      "tags": [
-        "Solicitation terms",
-        "Small business",
-        "Orders / IDIQ"
-      ],
-      "practitionerNote": "If the requirement matters, say it clearly in the solicitation. Ambiguity and unstated evaluation preferences are protest fuel.",
       "sourceStatus": "product-page",
       "sourceStatusLabel": "Product page enriched"
     },
