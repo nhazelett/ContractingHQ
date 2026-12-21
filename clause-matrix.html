@@ -1828,6 +1828,13 @@ class ClauseMatrix {
     'litigation': c => !!(c.tags && c.tags.includes('litigation')),
     'data-rights': c => (c.id.startsWith('252.227') || !!(c.tags && c.tags.includes('ip-data'))) && !/^52\.227-[1-5]$/.test(c.id),
   };
+  // ADDON_ESSENTIALS: clauses that always go with an add-on once it is picked (Select Required takes them).
+  // Either/or clauses in the same family (e.g. 52.217-6 vs -7, 52.216-20/-21/-22) are left as Check.
+  static ADDON_ESSENTIALS = {
+    'options': ['52.217-5', '52.217-8', '52.217-9'],
+    'idiq': ['52.216-18', '52.216-19'],
+    'set-aside': ['52.219-14'],
+  };
   // Families that are part of the ordinary base set of a noncommercial buy (never hidden there)
   static UNGATED = new Set(['buy-american']);
 
@@ -2283,7 +2290,13 @@ class ClauseMatrix {
   // O = optional, null = no status for this procedure.
   // Members of an in-lieu-of group (clause.grp) are never auto-required: the CO picks one.
   statusOf(clause) {
-    const v = clause.method ? clause.method[this.getActiveMethodKey()] : null;
+    let v = clause.method ? clause.method[this.getActiveMethodKey()] : null;
+    // Picking an add-on says its condition is met, so its must-have clauses count as required.
+    const uid = String(clause._uid || clause.id);
+    for (const b of this.filters.build) {
+      const ess = ClauseMatrix.ADDON_ESSENTIALS[b];
+      if (ess && ess.includes(uid)) { v = 'R'; break; }
+    }
     if (v !== 'R') return v || null;
     if (clause.grp) return 'A';
     // Agency and component supplements are never auto-required: the tool does not know the agency
