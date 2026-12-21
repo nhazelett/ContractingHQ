@@ -1831,9 +1831,29 @@ class ClauseMatrix {
   // ADDON_ESSENTIALS: clauses that always go with an add-on once it is picked (Select Required takes them).
   // Either/or clauses in the same family (e.g. 52.217-6 vs -7, 52.216-20/-21/-22) are left as Check.
   static ADDON_ESSENTIALS = {
-    'options': ['52.217-5', '52.217-8', '52.217-9'],
-    'idiq': ['52.216-18', '52.216-19'],
-    'set-aside': ['52.219-14'],
+    'options': { '52.217-5': null, '52.217-8': null, '52.217-9': null },
+    'idiq': { '52.216-18': null, '52.216-19': null },
+    'set-aside': { '52.219-14': null },
+    'uca': { '52.216-23': null, '52.216-24': null, '52.216-25': null },
+    'gpc': { '52.232-36': null },
+    'performance-bond': { '52.228-15': ['construction'], '52.228-16': ['supplies', 'services'] },
+  };
+  // CT_ESSENTIALS: clauses that always go with a contract type on a noncommercial buy.
+  // Either/or clauses (fee type, Limitation of Cost vs Funds, short-form terminations) are left as Check.
+  static CT_ESSENTIALS = {
+    'fp': {
+      '52.243-1': ['supplies'], '52.243-1--1': ['services'],
+      '52.232-1': ['supplies', 'services'], '52.232-8': ['supplies', 'services'], '52.232-11': ['supplies', 'services'],
+      '52.246-2': ['supplies'], '52.246-4': ['services'],
+      '52.249-2': ['supplies', 'services'], '52.249-8': ['supplies', 'services'],
+    },
+    'cr': {
+      '52.216-7': null, '52.242-1': null, '52.242-3': null, '52.242-4': null, '52.244-2': null,
+      '52.249-6': null, '52.249-14': null, '52.222-2': null,
+      '52.243-2': ['supplies'], '52.243-2--1': ['services'],
+      '52.246-3': ['supplies'], '52.246-5': ['services'],
+    },
+    'tmlh': { '52.232-7': null, '52.243-3': null, '52.246-6': null, '52.249-14': null },
   };
   // Families that are part of the ordinary base set of a noncommercial buy (never hidden there)
   static UNGATED = new Set(['buy-american']);
@@ -2293,9 +2313,20 @@ class ClauseMatrix {
     let v = clause.method ? clause.method[this.getActiveMethodKey()] : null;
     // Picking an add-on says its condition is met, so its must-have clauses count as required.
     const uid = String(clause._uid || clause.id);
+    const purposeNow = this.filters.purpose;
+    const isEssential = list => {
+      if (!list || !(uid in list)) return false;
+      const only = list[uid];           // null = any kind of work, otherwise the kinds it is written for
+      return !only || (!!purposeNow && only.includes(purposeNow));
+    };
     for (const b of this.filters.build) {
-      const ess = ClauseMatrix.ADDON_ESSENTIALS[b];
-      if (ess && ess.includes(uid)) { v = 'R'; break; }
+      if (isEssential(ClauseMatrix.ADDON_ESSENTIALS[b])) { v = 'R'; break; }
+    }
+    // Contract type must-haves. Noncommercial buys only: in a commercial buy 52.212-4 covers these subjects.
+    if (v !== 'R' && this.filters.proc && this.filters.proc !== 'commercial') {
+      for (const t of this.filters.ct) {
+        if (isEssential(ClauseMatrix.CT_ESSENTIALS[t])) { v = 'R'; break; }
+      }
     }
     if (v !== 'R') return v || null;
     if (clause.grp) return 'A';
