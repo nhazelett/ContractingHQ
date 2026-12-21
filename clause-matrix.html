@@ -2062,16 +2062,20 @@ class ClauseMatrix {
       this.filteredClauses = this.filteredClauses.filter(c => c.id === '52.232-39');
     }
 
-    // Sort: Required first, then Check (applies if its prescription fits), then Optional
-    if (this.isGuided()) {
-      const mk = this.getActiveMethodKey();
-      const priority = {'R': 0, 'A': 1, 'O': 2};
-      this.filteredClauses.sort((a, b) => {
-        const pa = priority[this.statusOf(a)] ?? 3;
-        const pb = priority[this.statusOf(b)] ?? 3;
-        return pa - pb;
-      });
-    }
+    // Sort: clause-number order. FAR first, then DFARS (with DoD class deviations), then agency supplements.
+    const regRank = {'FAR': 0, 'DFARS': 1, 'DOD CD': 1, 'DAFFARS': 2, 'AFARS': 3, 'NMCARS': 4, 'DEAR': 5, 'VAAR': 6, 'DIAR': 7};
+    const sortKey = c => {
+      const uid = String(c._uid || c.id);
+      const alt = uid.includes('--') ? parseInt(uid.split('--')[1], 10) || 0 : 0;
+      const nums = String(c.id).split(/[.\-]/).map(n => parseInt(n, 10) || 0);
+      return [regRank[c.reg] ?? 8, nums[0] || 0, nums[1] || 0, nums[2] || 0, alt];
+    };
+    const keys = new Map(this.filteredClauses.map(c => [c, sortKey(c)]));
+    this.filteredClauses.sort((a, b) => {
+      const ka = keys.get(a), kb = keys.get(b);
+      for (let i = 0; i < ka.length; i++) if (ka[i] !== kb[i]) return ka[i] - kb[i];
+      return 0;
+    });
 
     this.render();
   }
