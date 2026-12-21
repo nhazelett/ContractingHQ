@@ -1956,6 +1956,10 @@ class ClauseMatrix {
             const rule = ClauseMatrix.BUILD_RULES[b];
             if (rule && rule(clause)) { addOn = true; break; }
           }
+          // An add-on never brings in a clause written for a different kind of work
+          // (e.g. 52.217-6 Option for Increased Quantity is not for services).
+          const wrongPurpose = !!purpose && ClauseMatrix.gridHas(clause.cp) && !clause.cp[purpose.key];
+          if (wrongPurpose) addOn = false;
 
           let pass;
           if (proc === 'commercial') {
@@ -1971,7 +1975,7 @@ class ClauseMatrix {
               if (fam === 'data-rights' || ClauseMatrix.UNGATED.has(fam)) continue;
               if (ClauseMatrix.FAMILY_IDS[fam](clause)) { gated = true; if (build.has(fam)) opened = true; }
             }
-            pass = gated ? opened : (base || addOn);
+            pass = gated ? (opened && !wrongPurpose) : (base || addOn);
           } else {
             pass = addOn || (!!purpose && purpose.family(clause));
           }
