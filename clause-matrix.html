@@ -764,6 +764,17 @@
     }
     .preview-topbar-actions { display: flex; gap: 0.6rem; }
 
+    /* Solicitation vs. contract award export mode */
+    .export-mode { display:flex; flex-wrap:wrap; align-items:center; gap:0.75rem 1rem; margin:-1rem 0 2rem; }
+    .export-mode-label { font-size:0.8rem; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.06em; }
+    .export-mode-toggle { display:inline-flex; border:1px solid var(--border-color); border-radius:8px; overflow:hidden; }
+    .export-mode-toggle button { background:transparent; border:0; color:var(--text-muted); padding:0.45rem 0.9rem; font-size:0.85rem; cursor:pointer; font-family:inherit; }
+    .export-mode-toggle button + button { border-left:1px solid var(--border-color); }
+    .export-mode-toggle button[aria-pressed="true"] { background:rgba(74,158,255,0.18); color:#c7ddff; font-weight:600; }
+    .export-mode-toggle button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+    .export-mode-note { font-size:0.82rem; color:var(--text-muted); flex-basis:100%; }
+    .export-mode-note strong { color:#fbbf24; font-weight:600; }
+
     .preview-section {
       margin-bottom: 2.5rem;
     }
@@ -1459,6 +1470,16 @@
       </div>
     </div>
 
+    <!-- Export mode: solicitation keeps provisions; contract award pulls them out -->
+    <div class="export-mode">
+      <span class="export-mode-label" id="exportModeLabel">Exporting for</span>
+      <div class="export-mode-toggle" role="group" aria-labelledby="exportModeLabel">
+        <button type="button" id="modeSolicitation" aria-pressed="true">Solicitation</button>
+        <button type="button" id="modeAward" aria-pressed="false">Contract Award</button>
+      </div>
+      <div class="export-mode-note" id="exportModeNote" aria-live="polite"></div>
+    </div>
+
     <!-- Step 1: IBR Clauses -->
     <div class="preview-section" id="prevIbrSection" style="display:none;">
       <div class="preview-section-title">Incorporated by Reference (FAR 52.102)</div>
@@ -1543,6 +1564,9 @@ class ClauseMatrix {
     this.ibrOverrides = new Set();
     this.ftOverrides = new Set();
     this.expandedId = null;
+    // 'solicitation' exports provisions + clauses; 'award' pulls the
+    // solicitation provisions (type P) out and exports clauses only.
+    this.exportMode = 'solicitation';
 
     // Filter state
     this.filters = {
@@ -1617,6 +1641,9 @@ class ClauseMatrix {
     this.fillCardsList = document.getElementById('fillCardsList');
     this.prevPreviewSection = document.getElementById('prevPreviewSection');
     this.pdfPreview = document.getElementById('pdfPreview');
+    this.modeSolicitationBtn = document.getElementById('modeSolicitation');
+    this.modeAwardBtn = document.getElementById('modeAward');
+    this.exportModeNote = document.getElementById('exportModeNote');
   }
 
   bindEvents() {
@@ -1645,6 +1672,8 @@ class ClauseMatrix {
     document.getElementById('backToMatrix2').addEventListener('click', () => this.closePreview());
     document.getElementById('exportPdfBtn').addEventListener('click', () => this.generatePDF());
     document.getElementById('exportPdfBtn2').addEventListener('click', () => this.generatePDF());
+    this.modeSolicitationBtn.addEventListener('click', () => this.setExportMode('solicitation'));
+    this.modeAwardBtn.addEventListener('click', () => this.setExportMode('award'));
 
     // Results toolbar
     this.selectRequiredBtn.addEventListener('click', () => this.selectRequired());
@@ -2202,15 +2231,45 @@ class ClauseMatrix {
 
   // ===== Preview / Edit Page =====
 
-  openPreview() {
-    const selected = Array.from(this.selectedIds)
+  // Selected clauses for export. In contract award mode the solicitation
+  // provisions are pulled out; the selection itself is left alone so the
+  // CO can flip back to Solicitation without re-selecting anything.
+  getExportClauses() {
+    const all = Array.from(this.selectedIds)
       .map(uid => this.allClauses.find(c => (c._uid || c.id) === uid))
       .filter(c => c);
+    const removed = this.exportMode === 'award' ? all.filter(c => c.type === 'P') : [];
+    const selected = this.exportMode === 'award' ? all.filter(c => c.type !== 'P') : all;
+    return { all, selected, removed };
+  }
+
+  setExportMode(mode) {
+    this.exportMode = mode === 'award' ? 'award' : 'solicitation';
+    this.openPreview();
+  }
+
+  openPreview() {
+    const { all, selected, removed } = this.getExportClauses();
 
     // If nothing selected, go back
-    if (selected.length === 0) {
+    if (all.length === 0) {
       this.closePreview();
       return;
+    }
+
+    // Export mode toggle + note
+    const award = this.exportMode === 'award';
+    this.modeSolicitationBtn.setAttribute('aria-pressed', award ? 'false' : 'true');
+    this.modeAwardBtn.setAttribute('aria-pressed', award ? 'true' : 'false');
+    const provCount = all.filter(c => c.type === 'P').length;
+    if (award) {
+      this.exportModeNote.innerHTML = removed.length
+        ? `<strong>${removed.length} solicitation provision${removed.length === 1 ? '' : 's'} pulled out</strong> (${removed.map(c => this.escapeHtml(c.id)).join(', ')}). Only contract clauses will export. Switch back to Solicitation to put them back.`
+        : 'No provisions in your selection. Only contract clauses will export.';
+    } else {
+      this.exportModeNote.textContent = provCount
+        ? `Exporting provisions and clauses (${provCount} provision${provCount === 1 ? '' : 's'}). Choose Contract Award to pull the provisions out.`
+        : 'Exporting provisions and clauses.';
     }
 
     // IBR = Yes or Yes*; Full Text = No, N, or null
@@ -2230,7 +2289,9 @@ class ClauseMatrix {
     const ftClauses = selected.filter(c => !isIbr(c));
     const fillInClauses = selected.filter(c => this.hasFillIn(c));
 
-    this.previewTitle.textContent = `Review & Export (${selected.length} clauses)`;
+    this.previewTitle.textContent = award
+      ? `Contract Award Export (${selected.length} clause${selected.length === 1 ? '' : 's'})`
+      : `Review & Export (${selected.length} provisions and clauses)`;
 
     // Helper: get detail record
     const getDet = (c) => (typeof CLAUSE_DETAIL !== 'undefined') ? (CLAUSE_DETAIL[c._uid] || CLAUSE_DETAIL[c.id]) : null;
@@ -2407,7 +2468,7 @@ class ClauseMatrix {
     let html = '';
 
     html += '<div class="pdf-page">';
-    html += '<div class="pdf-page-title">Solicitation Provisions and Contract Clauses</div>';
+    html += `<div class="pdf-page-title">${this.exportMode === 'award' ? 'Contract Clauses' : 'Solicitation Provisions and Contract Clauses'}</div>`;
     html += `<div class="pdf-page-date">Generated: ${new Date().toLocaleDateString()}</div>`;
 
     // IBR section (clause number + title only)
@@ -2527,12 +2588,12 @@ class ClauseMatrix {
       return;
     }
 
-    const selected = Array.from(this.selectedIds)
-      .map(uid => this.allClauses.find(c => (c._uid || c.id) === uid))
-      .filter(c => c);
+    const { selected } = this.getExportClauses();
 
     if (selected.length === 0) {
-      alert('No clauses selected. Select clauses from the matrix first.');
+      alert(this.exportMode === 'award'
+        ? 'Your selection has only provisions. Switch to Solicitation or select clauses first.'
+        : 'No clauses selected. Select clauses from the matrix first.');
       return;
     }
 
@@ -2563,7 +2624,7 @@ class ClauseMatrix {
     // Title
     doc.setFontSize(14);
     doc.setFont('Helvetica', 'bold');
-    doc.text('Solicitation Provisions and Contract Clauses', pw / 2, y, { align: 'center' });
+    doc.text(this.exportMode === 'award' ? 'Contract Clauses' : 'Solicitation Provisions and Contract Clauses', pw / 2, y, { align: 'center' });
     y += 7;
     doc.setFontSize(9);
     doc.setFont('Helvetica', 'normal');
@@ -2671,7 +2732,7 @@ class ClauseMatrix {
     }
 
     const dateStr = new Date().toISOString().slice(0,10);
-    doc.save(`solicitation-clauses-${dateStr}.pdf`);
+    doc.save(`${this.exportMode === 'award' ? 'contract-clauses' : 'solicitation-clauses'}-${dateStr}.pdf`);
   }
 }
 
