@@ -6,9 +6,9 @@
   TP.tickActors = function (dt) { W.actors.forEach(function (a) { if (a.root.visible) a.update(dt); }); };
 
   /* ---------- sound: small synthesised effects, nothing to download ---------- */
-  var ac = null, out, loops = {}, muted = false;
+  var ac = null, master, out, loops = {}, muted = false;
   function noise(d) { var b = ac.createBuffer(1, ac.sampleRate * d, ac.sampleRate), a = b.getChannelData(0); for (var i = 0; i < a.length; i++) a[i] = Math.random() * 2 - 1; return b; }
-  TP.wake = function () { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } out = ac.createGain(); out.gain.value = muted ? 0 : .5; out.connect(ac.destination); loop('wind', 300, .05, 'lowpass'); };
+  TP.wake = function () { if (ac) { if (ac.state === 'suspended') ac.resume(); return; } try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; } master = ac.createGain(); master.gain.value = muted ? 0 : 1; master.connect(ac.destination); out = ac.createGain(); out.gain.value = .5; out.connect(master); loop('wind', 300, .05, 'lowpass'); };
   function loop(n, f, g, type) { var s = ac.createBufferSource(), q = ac.createBiquadFilter(), v = ac.createGain(); s.buffer = noise(2); s.loop = true; q.type = type; q.frequency.value = f; v.gain.value = 0; v.gain.linearRampToValueAtTime(g, ac.currentTime + .5); s.connect(q); q.connect(v); v.connect(out); s.start(); loops[n] = [s, v]; }
   function hit(f, d, g, freq, type) { var s = ac.createBufferSource(), q = ac.createBiquadFilter(), v = ac.createGain(), t = ac.currentTime; s.buffer = noise(d); q.type = type || 'bandpass'; q.frequency.value = freq; v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.001, t + d); s.connect(q); q.connect(v); v.connect(out); s.start(); if (f) tone(f, d, g * .7, f * .5); }
   function tone(f, d, g, to, w, at) { var o = ac.createOscillator(), v = ac.createGain(), t = ac.currentTime + (at || 0); o.type = w || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d); v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(v); v.connect(out); o.start(t); o.stop(t + d); }
@@ -23,9 +23,30 @@
 
   /* ---------- speech, narration, cards ---------- */
   var bub = null, tapped = false;
-  function hold(el, text) { var t = 0, need = Math.max(1.7, text.split(' ').length / 2.9 + .9); tapped = false; return { update: function (dt) { t += dt; if (TP.skipping || t > need || (tapped && t > .25)) { el.hidden = true; if (el === $('bubble')) bub = null; tapped = false; return true; } return false; } }; }
+  function hold(el, text, line) { var t = 0, need = Math.max(1.7, text.split(' ').length / 2.9 + .9); tapped = false; return { update: function (dt) { t += dt; if (TP.skipping || (t > need && !(line && voice.left > 0)) || (tapped && t > .25)) { el.hidden = true; if (el === $('bubble')) bub = null; tapped = false; return true; } return false; } }; }
   ui.say = function (a, who, text) { var el = $('bubble'); el.innerHTML = '<b></b><span></span>'; el.firstChild.textContent = who; el.lastChild.textContent = text; el.hidden = false; bub = a; var h = hold(el, text); a.talking = Math.max(.8, text.split(' ').length / 3.2); return { update: function (dt) { var d = h.update(dt); if (d) a.talking = 0; return d; } }; };
-  ui.tell = function (text) { var el = $('tell'); el.textContent = text; el.hidden = false; return hold(el, text); };
+  /* the narrator reads the story text. assets/voice.js lists the lines: text -> [file, seconds]. Game time decides when a line is over, so a slow phone never gets ahead of it.
+     A new line waits for the one before it, and a scene doesn't end in the middle of a sentence. A tap or Skip cuts the line off. */
+  var voice = { left: 0, src: null, buf: {}, gain: null };
+  function lineOf(text) { return (window.TP_VOICE || {})[text]; }
+  function fetchLine(f) { return voice.buf[f] || (voice.buf[f] = fetch('voice/' + f + '.mp3').then(function (r) { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(function (d) { return new Promise(function (ok, no) { ac.decodeAudioData(d, ok, no); }); }).catch(function () { delete voice.buf[f]; return null; })); }
+  function hush() { voice.left = 0; voice.now = null; if (voice.src) { try { voice.src.stop(); } catch (e) {} voice.src = null; } }
+  function speak(text) {
+    var L = lineOf(text); hush(); if (!L || TP.skipping) return; voice.left = L[1] + .3; if (!ac || window.TP_NOVOICE) return;
+    if (!voice.gain) { voice.gain = ac.createGain(); voice.gain.gain.value = 1; voice.gain.connect(master); }
+    var me = voice.now = {}; fetchLine(L[0]).then(function (b) { if (!b || voice.now !== me || voice.left < L[1] * .5) return; var s = voice.src = ac.createBufferSource(); s.buffer = b; s.connect(voice.gain); s.start(); voice.left = L[1] + .3; });
+  }
+  /* load the rest quietly, a few at a time, once the player has started */
+  ui.preload = function () { if (voice.pre || !ac || window.TP_NOVOICE) return; voice.pre = true; var q = Object.keys(window.TP_VOICE || {}).map(function (t) { return TP_VOICE[t][0]; }); function next() { if (q.length) fetchLine(q.shift()).then(next); } next(); next(); };
+  ui.tickVoice = function (dt) { if (voice.left > 0) voice.left -= dt; var low = voice.left > 0 && !!voice.src; if (out && low !== voice.low) { voice.low = low; out.gain.setTargetAtTime(low ? .2 : .5, ac.currentTime, .12); } }; /* the camp gets quieter under the voice */
+  ui.hush = hush; ui.speak = speak;
+  ui.quiet = function () { tapped = false; return { update: function () { if (tapped) hush(); tapped = false; return TP.skipping || voice.left <= 0; } }; };
+  ui.tell = function (text) {
+    var el = $('tell'), h = null;
+    function begin() { el.textContent = text; el.hidden = false; speak(text); h = hold(el, text, lineOf(text)); }
+    if (voice.left <= 0 || TP.skipping) begin();
+    return { update: function (dt) { if (!h) { if (tapped) { hush(); tapped = false; } if (voice.left > 0 && !TP.skipping) return false; begin(); } var d = h.update(dt); if (d) hush(); return d; } };
+  };
   ui.card = function (text, d) { if (TP.skipping) return; var e = $('card'); e.textContent = text; e.hidden = false; e.style.animation = 'none'; void e.offsetWidth; e.style.animation = 'card ' + (d || 1.8) + 's both'; };
   function placeBubble() {
     if (!bub) return; var v = new V3(bub.root.position.x, bub.root.position.y, bub.root.position.z + bub.height + .12).project(TP.camera), e = $('bubble'), w = $('stage').clientWidth, h = $('stage').clientHeight, x = (v.x + 1) / 2 * w, y = (1 - v.y) / 2 * h, bw = e.offsetWidth, bh = e.offsetHeight;
@@ -164,7 +185,7 @@
   }
   G.doJob = doJob; G.endDay = endDay; G.start = start; G.finish = finish; G.headHome = headHome; G.resume = resume; G.board = openBoard; G.skipTo = skipTo; 
   function settle(at) { G.near = G.want = null; S.marks(); c.coon.at(at[0], at[1], 0); W.refresh(); G.mode = 'roam'; camSnap(); }
-  function scene(fn, then) { G.mode = 'scene'; $('note').hidden = $('card').hidden = true; G.path = null; G.dir = [0, 0]; c.coon.speed = 0; document.body.dataset.mode = 'scene'; hideMarks(); TP.play(fn(), function () { $('bubble').hidden = $('tell').hidden = true; bub = null; TP.show('camp'); then(); document.body.dataset.mode = G.mode; }); }
+  function scene(fn, then) { G.mode = 'scene'; $('note').hidden = $('card').hidden = true; G.path = null; G.dir = [0, 0]; c.coon.speed = 0; document.body.dataset.mode = 'scene'; hideMarks(); TP.play((function* () { yield* fn(); yield ui.quiet(); })(), function () { hush(); $('bubble').hidden = $('tell').hidden = true; bub = null; TP.show('camp'); then(); document.body.dataset.mode = G.mode; }); }
   function note(t) { var e = $('note'); e.textContent = t; e.hidden = false; clearTimeout(note.t); note.t = setTimeout(function () { e.hidden = true; }, 4200); }
 
   /* ---------- the panels ---------- */
@@ -180,7 +201,7 @@
       return '<li' + (j.id === 'bunkers' ? ' class="big"' : '') + '><h3>' + v.title + '</h3><em>' + (v.idle ? 'Waiting' : costText(v.cost)) + '</em><p>' + v.text + '</p>' + (v.why ? '<p class="why">' + v.why + '</p>' : '<button class="btn" data-go="' + j.id + '">' + v.act + '</button>') + '</li>'; }).join('');
     $('late').hidden = s.late || s.noLate; $('boardmsg').textContent = left(s) ? 'Everything here is somebody\'s top priority. You have ' + left(s) + (left(s) === 1 ? ' slot' : ' slots') + ' left.' : s.noLate ? 'You\'re out of slots, and too tired to work late. Call it a day.' : s.late ? 'You\'re out of slots, and you already worked late. Call it a day.' : 'You\'re out of slots. Work late for one more, or call it a day.'; $('board').hidden = false; $('board').scrollTop = 0;
   }
-  function closeAll() { ['board', 'near', 'end', 'title', 'done', 'pick'].forEach(function (i) { $(i).hidden = true; }); }
+  function closeAll() { hush(); ['board', 'near', 'end', 'title', 'done', 'pick'].forEach(function (i) { $(i).hidden = true; }); }
   function near(id) { if (G.zoomTo) id = null; if (G.near === id) return; G.near = id; var e = $('near'); if (!id) { e.hidden = true; return; } var v = view(id); if (v.gone || v.idle) { e.hidden = true; return; }
     e.innerHTML = '<h3>' + v.title + '</h3><em>' + costText(v.cost) + '</em><p>' + v.text + '</p>' + (v.why ? '<p class="why">' + v.why + '</p>' : '<button class="btn" data-do="' + id + '">' + v.act + '</button>'); e.hidden = false; }
   var WORD = ['', 'Eleven', 'Ten', 'Nine', 'Eight', 'Seven', 'Six', 'Five', 'Four', 'Three', 'Two', 'One'];
@@ -283,7 +304,7 @@
     good: ['Bunkers, and a camp people liked', function () { return 'Nobody was hurt, and people will talk about that camp for years.'; }, 'endGood']
   };
   function finish(kind) { tally('end-' + kind);
-    var e = ENDS[kind]; save(null); function out() { if (kind === 'arrested') G.unstay = S.stay('gate'); W.scene.updateMatrixWorld(); G.mode = 'over'; G.ending = kind; $('doneh').textContent = e[0]; $('donep').textContent = e[1](G.s); $('donem').innerHTML = $('meters').innerHTML; $('debrief').innerHTML = debrief(kind); $('done').hidden = false; $('done').scrollTop = 0; }
+    var e = ENDS[kind]; save(null); function out() { if (kind === 'arrested') G.unstay = S.stay('gate'); W.scene.updateMatrixWorld(); G.mode = 'over'; G.ending = kind; $('doneh').textContent = e[0]; $('donep').textContent = e[1](G.s); ui.speak(e[1](G.s)); $('donem').innerHTML = $('meters').innerHTML; $('debrief').innerHTML = debrief(kind); $('done').hidden = false; $('done').scrollTop = 0; }
     if (e[2]) scene(S[e[2]], out); else out();
   }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many || one + 's'); }
@@ -311,7 +332,7 @@
   function save(x) { try { if (x === null) localStorage.removeItem(KEY); else localStorage.setItem(KEY, JSON.stringify({ v: 1, s: G.s, on: Object.keys(W.layers).filter(function (n) { return W.on[n]; }), clip: W.props.clip.visible })); } catch (e) {} }
   function saved() { try { var x = JSON.parse(localStorage.getItem(KEY)); return x && x.v === 1 && x.s && x.s.day < 12 ? x : null; } catch (e) { return null; } }
   function resume() {
-    var x = saved(); if (!x) return title(); TP.wake(); closeAll(); stopCompare(); setLevel(x.s.level); reset(x.s.picks); var s = G.s = x.s; Object.keys(W.layers).forEach(function (n) { W.set(n, x.on.indexOf(n) >= 0); }); W.props.clip.visible = x.clip; W.props.flags.visible = s.bk > 0 && s.bk < 5; if (s.done.network) W.setCable(S.cable); if (s.done.power) TP.sound('hum', true);
+    var x = saved(); if (!x) return title(); TP.wake(); ui.preload(); closeAll(); stopCompare(); setLevel(x.s.level); reset(x.s.picks); var s = G.s = x.s; Object.keys(W.layers).forEach(function (n) { W.set(n, x.on.indexOf(n) >= 0); }); W.props.clip.visible = x.clip; W.props.flags.visible = s.bk > 0 && s.bk < 5; if (s.done.network) W.setCable(S.cable); if (s.done.power) TP.sound('hum', true);
     if (s.day >= 2 && !W.on.dining && !W.on.pizza) lot(); if (s.vehicle) W.park(s.vehicle, -4.4, -.5, TP.facing([0, 0], [-1, 0])); settle([-2.4, -5.9]); W.setTime([.22, .42, .6][Math.min(2, s.used)]); hud(); document.body.dataset.mode = 'roam'; note('Day ' + s.day + ', where you left off.');
   }
 
@@ -325,7 +346,7 @@
   /* the two weeks before: pick three, watch them happen, fly out */
   function start() {
     tally('start-' + level);
-    TP.wake(); closeAll(); stopCompare(); reset([]); scene(S.kitchen, function () {
+    TP.wake(); ui.preload(); closeAll(); stopCompare(); reset([]); scene(S.kitchen, function () {
       var on = []; G.mode = 'pick'; document.body.dataset.mode = 'pick'; W.set('home', true); W.ridges.visible = false; W.setTime(.34);
       function draw() { var y = $('pick').scrollTop; $('pick').innerHTML = '<h2>Pick three</h2><p>You have two weeks. There are five things to do and time for three.</p>' + PRE.map(function (p) { var x = on.indexOf(p.id) >= 0; return '<button class="opt" data-pre="' + p.id + '" aria-pressed="' + x + '"' + (!x && on.length === 3 ? ' disabled' : '') + '><b>' + p.name + '</b><span>' + p.text + '</span>' + p.gets.map(function (g) { return '<span class="get">' + g + '</span>'; }).join('') + '</button>'; }).join('') + '<button class="btn" id="fly"' + (on.length < 3 ? ' disabled' : '') + '>' + (on.length < 3 ? on.length + ' of 3 picked' : 'Do these three') + '</button>'; $('pick').hidden = false; $('pick').scrollTop = y; }
       G.pre = function (id) { var i = on.indexOf(id); if (i >= 0) on.splice(i, 1); else if (on.length < 3) on.push(id); draw(); }; G.fly = function () { if (on.length < 3) return; G.pre = G.fly = null; $('pick').hidden = true; leave(PRE.filter(function (p) { return on.indexOf(p.id) >= 0; })); }; draw(); $('pick').scrollTop = 0;
@@ -394,7 +415,10 @@
 
   /* ---------- touch, mouse, keys ---------- */
   var ptr = null, keys = {};
+  function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 1; ['mute', 'mute2'].forEach(function (i) { $(i).textContent = m ? 'Sound off' : 'Sound on'; }); try { localStorage.setItem('tp-muted', m ? '1' : ''); } catch (e) {} }
   function bind() {
+    try { setMuted(localStorage.getItem('tp-muted') === '1'); } catch (e) { setMuted(false); }
+    document.addEventListener('visibilitychange', function () { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
     var st = $('stage'), knob = $('stick');
     st.addEventListener('pointerdown', function (e) { TP.wake(); if (e.target.closest('button,.panel,a')) return; ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, look: CMP.look.slice() }; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
     st.addEventListener('pointermove', function (e) { if (!ptr || e.pointerId !== ptr.id) return; var dx = e.clientX - ptr.x, dy = e.clientY - ptr.y, d = Math.hypot(dx, dy); if (d > 10) ptr.moved = true; if (!ptr.moved) return;
@@ -408,7 +432,7 @@
       if (d.pin) G.want = d.pin; if (d.go) { var v = view(d.go); closeAll(); goTo(v.at, d.go); } else if (d.do) doJob(d.do); else if (d.pin) goTo(view(d.pin).at); else if (d.pick) { if (G.choose) G.choose(d.pick); } else if (d.skipto) skipTo(+d.skipto); else if (d.pre) { if (G.pre) G.pre(d.pre); } else if (d.level) { setLevel(d.level); levels(); } else if (d.howSet) setHow(d.howSet);
       else ({ play: start, again: start, cont: resume, fly: function () { if (G.fly) G.fly(); }, boardbtn: function () { $('board').hidden ? openBoard() : closeAll(); }, shut: closeAll, next: nextDay, late: function () { var s = G.s; if (s.noLate) return; s.late = true; s.slots++; hud(); openBoard(); }, finish: endDay, skip: function () { TP.skipScene(); }, home: title, home2: title,
         lit: function () { CMP.lit = !CMP.lit; b.textContent = CMP.lit ? 'Turn the lights out' : 'Turn the lights on'; b.setAttribute('aria-pressed', !CMP.lit); }, over: function () { G.zoomTo = G.zoomTo ? 0 : 1; b.textContent = G.zoomTo ? 'Walk' : 'Map'; },
-        mute: function () { muted = !muted; if (out) out.gain.value = muted ? 0 : .5; b.textContent = muted ? 'Muted' : 'Sound'; } }[b.id] || function () {})();
+        mute: function () { setMuted(!muted); }, mute2: function () { setMuted(!muted); } }[b.id] || function () {})();
     });
     var map = { ArrowUp: [0, 1], w: [0, 1], ArrowDown: [0, -1], s: [0, -1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
     function push() { var x = 0, y = 0; for (var k in keys) if (keys[k]) { x += map[k][0]; y += map[k][1]; } var m = Math.hypot(x, y) || 1; G.dir = [x / m, y / m]; }
@@ -422,7 +446,7 @@
   function size() { var b = $('live'), w = b.clientWidth, h = b.clientHeight; if (!w || !h || !TP.renderer) return; TP.renderer.setPixelRatio(ratio); TP.renderer.setSize(w, h, false); TP.camera.aspect = w / h; }
   var foot = 0;
   TP.step = function (dt) {
-    if (G.mode === 'load') return; if (G.mode === 'scene') TP.stepScene(dt); else if (G.mode === 'roam') tickRoam(dt); else if (G.mode === 'compare') tickCompare(dt); else if (G.mode === 'title' && !TP.calm) TP.cam.p[0] = 1.5 + Math.sin(beat * .25) * .7;
+    if (G.mode === 'load') return; ui.tickVoice(dt); if (G.mode === 'scene') TP.stepScene(dt); else if (G.mode === 'roam') tickRoam(dt); else if (G.mode === 'compare') tickCompare(dt); else if (G.mode === 'title' && !TP.calm) TP.cam.p[0] = 1.5 + Math.sin(beat * .25) * .7;
     clearSign(); W.fadeSails(G.mode === 'roam' && G.zoomTo === 0 ? c.coon.xy : null, dt); beat += dt; TP.tickActors(dt); W.tickDust(dt); if (c.coon.speed > 0 && TP.view === 'camp' && c.coon.root.visible) { foot += c.coon.speed * dt; if (foot > .8) { foot = 0; TP.sound('step'); W.puff(c.coon.xy[0], c.coon.xy[1], .22, 1); } } TP.applyCam(dt);
   };
   TP.draw = function () {
