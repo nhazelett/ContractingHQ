@@ -1,5 +1,5 @@
 window.KTHQ_ASBCA_DATA = {
-  "generatedAt": "2026-12-22T15:22:42.793480+00:00",
+  "generatedAt": "2026-12-23T15:16:38.493226+00:00",
   "source": {
     "name": "Armed Services Board of Contract Appeals",
     "decisionsUrl": "https://www.asbca.mil/Decisions/2026/"
@@ -8,13 +8,13 @@ window.KTHQ_ASBCA_DATA = {
   "stats": {
     "total": 18,
     "latestDecisionDate": "2026-11-24",
-    "downloadedPdfs": 15,
-    "metadataOnly": 3,
+    "downloadedPdfs": 17,
+    "metadataOnly": 1,
     "outcomes": {
       "dismissed": 9,
-      "unclassified": 4,
-      "settled": 2,
-      "sustained": 1,
+      "unclassified": 2,
+      "settled": 3,
+      "sustained": 2,
       "procedural": 2
     },
     "sourceStatus": {
@@ -185,17 +185,19 @@ window.KTHQ_ASBCA_DATA = {
       "decisionDate": "2026-11-16",
       "displayDate": "Nov 16, 2026",
       "decisionType": "Decision",
-      "outcome": "unclassified",
-      "outcomeLabel": "Read Decision",
+      "outcome": "sustained",
+      "outcomeLabel": "Sustained",
       "judge": "McIlmail",
-      "officialExcerpt": "No verified current disposition excerpt available. Open the official PDF for the Board's reasoning.",
-      "tags": [],
-      "practitionerPrompt": "No current holding has been verified. Consult the official PDF.",
+      "officialExcerpt": "The appeal is sustained in the amount of $486,448-consisting of the $276,448 awarded in this opinion and the $210,000 awarded in our October 30, 2023 opinion- plus interest upon that $486,448, in accordance with 41 U.S.C. \u00a7 7109, from July 21, 2022, the date that the contracting officer received Flatland's amended certified claim, 21 until the date of payment.",
+      "tags": [
+        "Jurisdiction"
+      ],
+      "practitionerPrompt": "Check the claim before the final decision: sum certain, certification, privity, and whether the contractor actually presented the same claim to the CO.",
       "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=l4BFyt11iBI%3d&portalid=143",
       "filename": "LinkClick.aspx",
-      "sourceStatus": "metadata-only",
-      "sourceStatusLabel": "ASBCA index metadata",
-      "sourceError": "Reader returned an error page, not a verified opinion."
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
     },
     {
       "id": "2026-11-16-data-monitor-systems-inc--5",
@@ -231,18 +233,21 @@ window.KTHQ_ASBCA_DATA = {
       ],
       "decisionDate": "2026-11-16",
       "displayDate": "Nov 16, 2026",
-      "decisionType": "ADR",
-      "outcome": "unclassified",
-      "outcomeLabel": "Read Decision",
+      "decisionType": "Consent judgment",
+      "outcome": "settled",
+      "outcomeLabel": "Settled",
       "judge": "Stinson",
-      "officialExcerpt": "No verified current disposition excerpt available. Open the official PDF for the Board's reasoning.",
-      "tags": [],
-      "practitionerPrompt": "No current holding has been verified. Consult the official PDF.",
+      "officialExcerpt": "It is the Board's decision, pursuant to 41 U.S.C. \u00a7\u00a7 7105(e), 7108(b), and the parties' stipulation and agreement, that the appeal is sustained. In the nature of a consent judgment, the Board makes a monetary award to appellant in the amount of $7,000,000. This amount is inclusive of Contract Disputes Act interest. No further interest shall be paid.",
+      "tags": [
+        "Settlement",
+        "CDA process"
+      ],
+      "practitionerPrompt": "Consent judgments are a practical off-ramp. Use them when exposure is clear and the negotiated number is better than continued litigation.",
       "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/63976-ADR%20Bowen%20Engineering%20Corporation%2011.16.26%20ConJudg.pdf?ver=oouTuQ4KvwSeCsTutB6iJw%3d%3d",
       "filename": "63976-ADR Bowen Engineering Corporation 11.16.26 ConJudg.pdf",
-      "sourceStatus": "metadata-only",
-      "sourceStatusLabel": "ASBCA index metadata",
-      "sourceError": "Reader returned an error page, not a verified opinion."
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
     },
     {
       "id": "2026-11-12-nichom-llc-9",
