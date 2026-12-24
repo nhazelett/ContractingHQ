@@ -1,6 +1,6 @@
 window.KTHQ_FEDREG_DATA = {
-  "generatedAt": "2026-12-23T14:51:00.432Z",
-  "since": "2025-07-01",
+  "generatedAt": "2026-12-24T14:48:21.339Z",
+  "since": "2025-07-02",
   "source": {
     "name": "Federal Register API",
     "url": "https://www.federalregister.gov/developers/documentation/api/v1",
@@ -14,17 +14,153 @@ window.KTHQ_FEDREG_DATA = {
   },
   "note": "Automated KTHQ rulemaking watch. Practitioner notes are deterministic triage guidance based on document type and topic; they are not legal advice.",
   "stats": {
-    "total": 146,
-    "latestPublicationDate": "2026-12-14",
-    "openCommentWindows": 12,
+    "total": 150,
+    "latestPublicationDate": "2026-12-23",
+    "openCommentWindows": 16,
     "rules": 47,
     "byTone": {
-      "monitor": 96,
+      "monitor": 100,
       "watch": 24,
       "action": 26
     }
   },
   "items": [
+    {
+      "id": "2026-26171",
+      "documentNumber": "2026-26171",
+      "title": "Information Collection Requirement; Defense Federal Acquisition Regulation Supplement (DFARS) Inspection and Receiving Report",
+      "shortTitle": "Information Collection Requirement; Defense Federal Acquisition Regulation Supplement (DFARS) Inspection and Receiving Report",
+      "system": "DFARS",
+      "stage": "Information collection",
+      "topic": "Clauses / reps",
+      "actionLevel": "Monitor",
+      "actionTone": "monitor",
+      "practitionerNote": "This is usually an administrative Paperwork Reduction Act notice, not a new contracting rule. It matters most when you rely on the cited representation, form, report, or system requirement.",
+      "nextSteps": [
+        "Identify the cited provision, clause, form, or system",
+        "Comment only if your office has burden data or a process concern",
+        "No template change unless a later rule follows"
+      ],
+      "type": "Notice",
+      "publicationDate": "2026-12-23",
+      "effectiveDate": "",
+      "commentsCloseDate": "2027-01-22",
+      "datesText": "Consideration will be given to all comments received by January 22, 2027.",
+      "actionText": "Notice.",
+      "summary": "The Defense Acquisition Regulations System has submitted to OMB for clearance the following proposal for collection of information under the provisions of the Paperwork Reduction Act.",
+      "citation": "91 FR 85386",
+      "regulationIds": [],
+      "cfrReferences": "",
+      "agencies": [
+        "Defense Department",
+        "Defense Acquisition Regulations System"
+      ],
+      "htmlUrl": "https://www.federalregister.gov/documents/2026/12/23/2026-26171/information-collection-requirement-defense-federal-acquisition-regulation-supplement-dfars",
+      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-23/pdf/2026-26171.pdf",
+      "sourceQuery": "DFARS / DARS agency feed"
+    },
+    {
+      "id": "2026-26173",
+      "documentNumber": "2026-26173",
+      "title": "Information Collection Requirement; Defense Federal Acquisition Regulation Supplement (DFARS) Part 215 Negotiation",
+      "shortTitle": "Information Collection Requirement; Defense Federal Acquisition Regulation Supplement (DFARS) Part 215 Negotiation",
+      "system": "DFARS",
+      "stage": "Information collection",
+      "topic": "Clauses / reps",
+      "actionLevel": "Monitor",
+      "actionTone": "monitor",
+      "practitionerNote": "This is usually an administrative Paperwork Reduction Act notice, not a new contracting rule. It matters most when you rely on the cited representation, form, report, or system requirement.",
+      "nextSteps": [
+        "Identify the cited provision, clause, form, or system",
+        "Comment only if your office has burden data or a process concern",
+        "No template change unless a later rule follows"
+      ],
+      "type": "Notice",
+      "publicationDate": "2026-12-23",
+      "effectiveDate": "",
+      "commentsCloseDate": "2027-01-22",
+      "datesText": "Consideration will be given to all comments received by January 22, 2027.",
+      "actionText": "Notice.",
+      "summary": "The Defense Acquisition Regulations System has submitted to OMB for clearance the following proposal for collection of information under the provisions of the Paperwork Reduction Act.",
+      "citation": "91 FR 85385",
+      "regulationIds": [],
+      "cfrReferences": "",
+      "agencies": [
+        "Defense Department",
+        "Defense Acquisition Regulations System"
+      ],
+      "htmlUrl": "https://www.federalregister.gov/documents/2026/12/23/2026-26173/information-collection-requirement-defense-federal-acquisition-regulation-supplement-dfars-part-215",
+      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-23/pdf/2026-26173.pdf",
+      "sourceQuery": "DFARS / DARS agency feed"
+    },
+    {
+      "id": "2026-26170",
+      "documentNumber": "2026-26170",
+      "title": "Information Collection Requirement; Defense Federal Acquisition Regulation Supplement (DFARS) Part 245, Government Property, Related Clauses and Forms",
+      "shortTitle": "Information Collection Requirement; Defense Federal Acquisition Regulation Supplement (DFARS) Part 245, Government Property, Related Clauses and Forms",
+      "system": "DFARS",
+      "stage": "Information collection",
+      "topic": "Clauses / reps",
+      "actionLevel": "Monitor",
+      "actionTone": "monitor",
+      "practitionerNote": "This is usually an administrative Paperwork Reduction Act notice, not a new contracting rule. It matters most when you rely on the cited representation, form, report, or system requirement.",
+      "nextSteps": [
+        "Identify the cited provision, clause, form, or system",
+        "Comment only if your office has burden data or a process concern",
+        "No template change unless a later rule follows"
+      ],
+      "type": "Notice",
+      "publicationDate": "2026-12-23",
+      "effectiveDate": "",
+      "commentsCloseDate": "2027-01-22",
+      "datesText": "Consideration will be given to all comments received by January 22, 2027.",
+      "actionText": "Notice.",
+      "summary": "The Defense Acquisition Regulations System has submitted to OMB for clearance the following proposal for collection of information under the provisions of the Paperwork Reduction Act.",
+      "citation": "91 FR 85384",
+      "regulationIds": [],
+      "cfrReferences": "",
+      "agencies": [
+        "Defense Department",
+        "Defense Acquisition Regulations System"
+      ],
+      "htmlUrl": "https://www.federalregister.gov/documents/2026/12/23/2026-26170/information-collection-requirement-defense-federal-acquisition-regulation-supplement-dfars-part-245",
+      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-23/pdf/2026-26170.pdf",
+      "sourceQuery": "DFARS / DARS agency feed"
+    },
+    {
+      "id": "2026-26172",
+      "documentNumber": "2026-26172",
+      "title": "Information Collection Requirement; Defense Federal Acquisition Regulation Supplement (DFARS), Occupational Safety and Drug-Free Work Force",
+      "shortTitle": "Information Collection Requirement; Defense Federal Acquisition Regulation Supplement (DFARS), Occupational Safety and Drug-Free Work Force",
+      "system": "DFARS",
+      "stage": "Information collection",
+      "topic": "Clauses / reps",
+      "actionLevel": "Monitor",
+      "actionTone": "monitor",
+      "practitionerNote": "This is usually an administrative Paperwork Reduction Act notice, not a new contracting rule. It matters most when you rely on the cited representation, form, report, or system requirement.",
+      "nextSteps": [
+        "Identify the cited provision, clause, form, or system",
+        "Comment only if your office has burden data or a process concern",
+        "No template change unless a later rule follows"
+      ],
+      "type": "Notice",
+      "publicationDate": "2026-12-23",
+      "effectiveDate": "",
+      "commentsCloseDate": "2027-01-22",
+      "datesText": "Consideration will be given to all comments received by January 22, 2027.",
+      "actionText": "Notice.",
+      "summary": "The Defense Acquisition Regulations System has submitted to OMB for clearance the following proposal for collection of information under the provisions of the Paperwork Reduction Act.",
+      "citation": "91 FR 85383",
+      "regulationIds": [],
+      "cfrReferences": "",
+      "agencies": [
+        "Defense Department",
+        "Defense Acquisition Regulations System"
+      ],
+      "htmlUrl": "https://www.federalregister.gov/documents/2026/12/23/2026-26172/information-collection-requirement-defense-federal-acquisition-regulation-supplement-dfars",
+      "pdfUrl": "https://www.govinfo.gov/content/pkg/FR-2026-12-23/pdf/2026-26172.pdf",
+      "sourceQuery": "DFARS / DARS agency feed"
+    },
     {
       "id": "2026-25307",
       "documentNumber": "2026-25307",
