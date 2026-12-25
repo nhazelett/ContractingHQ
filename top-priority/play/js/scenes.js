@@ -201,21 +201,55 @@
   S.gift = function* () {
     var O = TP.office, a = O.coon, r = O.rep, B = O.box; yield O.free(!!W.on.power, (function* () {
       r.root.visible = true; r.at(1.9, 3.1, 0).rest().feel('pleased'); B.visible = true; r.body.add(B); B.position.set(0, -.52, .92); B.rotation.set(0, 0, 0); r.armsTo([-62, 0, 14], [-62, 0, -14]); r.yaw = r.yawTo = TP.facing([1.9, 3.1], [.7, 4.2]); r.snap(); a.look = [0, 24];
-      K.cut([-1.15, 2.35, 2.35], [.55, 5.1, 1.2], 25); K.move([-1.3, 2.75, 2.2], [.55, 5.2, 1.2], 5); yield K.walk(r, [[.62, 4.1]], 1.3); r.turnTo([.1, 6.2]); yield .45; r.armsTo([-74, 0, 6], [-74, 0, -6]); yield .35; O.scene.add(B); B.position.set(.28, 4.86, .952); B.rotation.set(0, 0, .12); TP.sound('thunk'); r.rest(); a.feel('surprised'); a.look = [16, 6]; yield .7; a.look = [0, 14];
+      K.cut([-1.15, 2.35, 2.35], [.55, 5.1, 1.2], 25); K.move([-1.3, 2.75, 2.2], [.55, 5.2, 1.2], 5); yield K.walk(r, [[.62, 4.1]], 1.3); r.turnTo([.1, 6.2]); yield .45; r.armsTo([-74, 0, 6], [-74, 0, -6]); yield .35; O.scene.add(B); B.position.set(.05, 5.14, .952); B.rotation.set(0, 0, .12); TP.sound('thunk'); r.rest(); a.feel('surprised'); a.look = [16, 6]; yield .7; a.look = [0, 14];
       yield say(r, 'Contractor', "Just a thank-you for the business. And say the word, I'll move your delivery to the front of the line."); a.look = [14, 4]; a.feel('neutral'); K.cut([.9, 2.95, 2.25], [0, 5.9, 1.25], 30); K.move([.55, 3.35, 2.1], [.02, 5.6, 1.15], 2.6); r.root.visible = false; yield 1.6;
     })());
   };
-  S.giftTake = function* () {
-    var O = TP.office, a = O.coon, B = O.box; O.rep.root.visible = false; yield O.free(!!W.on.power, (function* () {
-      B.visible = true; B.position.set(.28, 4.86, .952); K.cut([-1.1, 3.1, 2.25], [.1, 5.5, 1.1], 30); K.move([-1.1, 3.4, 2.15], [.1, 5.6, 1.1], 4); a.look = [18, 8]; yield .3; a.armsTo([-66, 0, 0], [-66, 0, 0]); yield .45; TP.spawn(tell("You slide the box into the desk drawer and close it.")); TP.sound('paper');
-      yield K.tween(.9, function (k) { B.position.y = TP.lerp(4.86, 5.44, k); B.position.x = TP.lerp(.28, .2, k); a.pose[0] = [-66 + 26 * k, 0, 0]; a.pose[1] = [-66 + 26 * k, 0, 0]; }); yield K.tween(.35, function (k) { B.position.y = 5.44 + .1 * k; B.position.z = .952 - .5 * k; }); B.visible = false; TP.sound('thunk'); a.rest(); a.look = [0, -30]; yield 1; a.look = [0, 25]; yield 1; a.look = [0, 0]; yield 1;
+  /* he doesn't take no for an answer the first time */
+  S.giftUpset = function* () {
+    var O = TP.office, a = O.coon, r = O.rep, B = O.box; yield O.free(!!W.on.power, (function* () {
+      r.root.visible = true; B.visible = true; B.position.set(.05, 5.14, .952); B.rotation.set(0, 0, .12); r.at(.62, 4.1, 0).rest().feel('pleased'); r.turnTo([.1, 6.2]).snap(); K.cut([-1.3, 2.75, 2.2], [.55, 5.2, 1.2], 25); K.move([-1.15, 2.5, 2.3], [.6, 5, 1.25], 9); a.look = [10, 6]; a.armsTo(null, [-78, 0, 0]); yield .4; TP.sound('paper');
+      yield K.tween(.6, function (k) { B.position.y = TP.lerp(5.14, 5.08, k); B.position.x = TP.lerp(.05, .24, k); }); a.rest(); a.look = [0, 12]; r.look = [18, 0]; yield .5; r.look = [0, 0]; r.feel('neutral');
+      yield say(r, 'Contractor', "Oh, please. It's nothing. Everybody does this."); r.feel('frustrated'); a.feel('surprised'); r.armsTo([-58, 0, 26], [-58, 0, -26]); yield .35; K.cut([1.15, 6.7, 1.95], [.55, 4.1, 1.3], 30); K.move([1.1, 6.3, 1.9], [.58, 4.1, 1.35], 6);
+      yield say(r, 'Contractor', "I pulled my crew off another job for you. And you hand it back like I'm a criminal?"); r.rest(); yield .6;
     })());
   };
+  /* late: he had to push for it */
+  S.giftTake = function* (late) {
+    var O = TP.office, a = O.coon, r = O.rep, B = O.box; r.root.visible = false; yield O.free(!!W.on.power, (function* () {
+      B.visible = true; B.position.set(.05, 5.14, .952); B.rotation.set(0, 0, .12);
+      if (late) { r.root.visible = true; r.at(.62, 4.1, 0).rest().feel('pleased'); r.turnTo([.1, 6.2]).snap(); a.look = [10, 6]; K.cut([-1.3, 2.75, 2.2], [.55, 5.2, 1.2], 25); K.move([-1.2, 2.6, 2.25], [.6, 5.1, 1.2], 5); yield say(r, 'Contractor', "There. Was that so hard?"); TP.spawn(K.walk(r, [[2.6, 2.6]], 1.7)); yield 1.3; r.root.visible = false; }
+      K.cut([-1.1, 3.1, 2.25], [.1, 5.5, 1.1], 30); K.move([-1.1, 3.4, 2.15], [.1, 5.6, 1.1], 4); a.look = [18, 8]; yield .3; a.armsTo([-66, 0, 0], [-66, 0, 0]); yield .45; TP.spawn(tell("You slide the box into the desk drawer and close it.")); TP.sound('paper');
+      yield K.tween(.9, function (k) { B.position.set(TP.lerp(.05, 0, k), TP.lerp(5.14, 5.9, k), .952 + .13 * Math.sin(PI * Math.min(1, k * 1.4) / 2)); a.pose[0] = [-66 + 26 * k, 0, 0]; a.pose[1] = [-66 + 26 * k, 0, 0]; }); yield K.tween(.35, function (k) { B.position.z = 1.08 - .62 * k; }); B.visible = false; TP.sound('thunk'); a.rest(); a.look = [0, -30]; yield 1; a.look = [0, 25]; yield 1; a.look = [0, 0]; yield 1;
+    })());
+  };
+  /* he picks the box up off the desk and goes */
+  function* boxBack(line, mood) {
+    var O = TP.office, a = O.coon, r = O.rep, B = O.box; a.look = [0, 12]; r.look = [18, 0]; yield .6; r.look = [0, 0]; r.feel(mood); r.armsTo([-62, 0, 14], [-62, 0, -14]); yield .4; r.body.add(B); B.position.set(0, -.52, .92); B.rotation.set(0, 0, 0);
+    yield say(r, 'Contractor', line); TP.spawn(K.walk(r, [[2.6, 2.6]], 1.7)); yield 1.5; a.look = [0, 0]; O.scene.add(B); B.visible = false;
+  }
   S.giftBack = function* () {
-    var O = TP.office, a = O.coon, r = O.rep, B = O.box; r.root.visible = true; yield O.free(!!W.on.power, (function* () {
-      B.visible = true; B.position.set(.28, 4.95, .952); r.at(.62, 4.1, 0).rest().feel('neutral'); r.turnTo([.1, 6.2]).snap(); K.cut([-1.3, 2.75, 2.2], [.55, 5.2, 1.2], 25); K.move([-1.15, 2.35, 2.35], [.6, 5, 1.2], 6); a.look = [10, 6]; a.armsTo(null, [-78, 0, 0]); yield .4; TP.sound('paper');
-      yield K.tween(.6, function (k) { B.position.y = TP.lerp(4.95, 4.72, k); B.position.x = TP.lerp(.28, .42, k); }); a.rest(); a.look = [0, 12]; r.look = [18, 0]; yield .6; r.look = [0, 0]; r.feel('impatient'); r.armsTo([-62, 0, 14], [-62, 0, -14]); yield .4; r.body.add(B); B.position.set(0, -.52, .92); B.rotation.set(0, 0, 0);
-      yield say(r, 'Contractor', "Suit yourself."); TP.spawn(K.walk(r, [[2.6, 2.6]], 1.7)); yield 1.5; a.look = [0, 0]; a.feel('pleased'); yield .8; O.scene.add(B); B.visible = false;
+    var O = TP.office, a = O.coon, r = O.rep, B = O.box; yield O.free(!!W.on.power, (function* () {
+      r.root.visible = true; B.visible = true; B.position.set(.24, 5.08, .952); B.rotation.set(0, 0, .12); r.at(.62, 4.1, 0).rest().feel('frustrated'); r.turnTo([.1, 6.2]).snap(); K.cut([-1.3, 2.75, 2.2], [.55, 5.2, 1.2], 25); K.move([-1.15, 2.35, 2.35], [.6, 5, 1.2], 6); a.look = [0, 24]; yield .3; a.look = [0, -24]; yield .35; a.look = [0, 24]; yield .35;
+      yield boxBack("Suit yourself.", 'impatient'); a.feel('pleased'); yield .8;
+    })());
+  };
+  /* the box comes back out of the drawer, across camp to legal, back to the man who gave it, and onto the record */
+  S.box = function* () {
+    var O = TP.office, a = O.coon, r = O.rep, B = O.box, on = true, t = 0; yield O.free(!!W.on.power, (function* () {
+      K.cut([-1.1, 3.1, 2.25], [.1, 5.5, 1.1], 30); K.move([-1.1, 3.4, 2.15], [.1, 5.6, 1.1], 5); B.rotation.set(0, 0, .12); a.look = [18, 8]; a.armsTo([-44, 0, 0], [-44, 0, 0]); yield .5; TP.sound('thunk'); B.visible = true; TP.spawn(tell("You take the box out of the drawer and walk it over to legal."));
+      yield K.tween(.35, function (k) { B.position.set(0, 5.9, .46 + .62 * k); }); yield K.tween(.9, function (k) { B.position.set(TP.lerp(0, .05, k), TP.lerp(5.9, 5.14, k), 1.08 - .128 * k * k); a.pose[0] = [-40 - 26 * k, 0, 0]; a.pose[1] = [-40 - 26 * k, 0, 0]; }); TP.sound('paper'); a.look = [14, 6]; yield .7; B.visible = false;
+    })());
+    TP.show('camp'); nobody(); var L = c.law, me = c.coon, box = prop('giftbox', function () { return new THREE.Mesh(B.children[0] ? B.children[0].geometry : B.geometry, new THREE.MeshLambertMaterial({ vertexColors: true })); });
+    put(me, 10.3, 29.9, [10.3, 24]); me.body.add(box); box.position.set(0, -.6, .84); me.armsTo([-58, 0, 12], [-58, 0, -12]); me.snap(); put(L, 12.75, 24.75, [10.3, 26]);
+    K.cut([10, 19, 3.2], [12.35, 26, 1.9], 50); K.move([10.05, 19.5, 2.8], [12.2, 25.4, 1.7], 4.5); yield K.walk(me, [[10.35, 25.3], [11.5, 24.45]], 2.1); me.turnTo(L); L.turnTo(me); yield .4;
+    me.armsTo([-74, 0, 8], [-74, 0, -8]); L.armsTo([-62, 0, 14], [-62, 0, -14]); yield .5; L.body.add(box); box.position.set(0, -.56, .88); TP.sound('paper'); me.rest(); L.look = [22, 0]; me.look = [0, 12]; yield .7;
+    K.cut([11.25, 22.2, 1.95], [12.6, 24.8, 1.45], 34); K.move([11.4, 22.4, 1.9], [12.6, 24.8, 1.5], 5); L.look = [0, 0]; L.feel('surprised'); yield say(L, 'Legal officer', "How long has this been in your drawer?"); me.feel('confused'); me.look = [14, -14]; yield .3;
+    L.rest(); box.visible = false; K.cut([13.6, 22.3, 2.05], [11.75, 24.5, 1.4], 34); K.move([13.4, 22.3, 2], [11.7, 24.5, 1.4], 5); yield tell("They tell you to give it back and write down what happened."); S.hideProps(); L.rest(); L.root.visible = false;
+    yield O.free(!!W.on.power, (function* () {
+      B.visible = true; r.root.visible = true; r.at(.62, 4.1, 0).rest().feel('confused'); r.turnTo([.1, 6.2]).snap(); B.position.set(.24, 5.08, .952); K.cut([-1.3, 2.75, 2.2], [.55, 5.2, 1.2], 25); K.move([-1.15, 2.35, 2.35], [.6, 5, 1.2], 6); yield boxBack("Rules are rules. No hard feelings.", 'neutral'); r.root.visible = false;
+      O.laptop.visible = true; O.laptop.position.set(0, 5.12, .952); a.look = [16, 0]; a.armsTo([-58, 0, 12], [-58, 0, -12]); K.cut([1.1, 2.7, 2.3], [-.1, 5.5, 1.15], 30); K.move([.9, 3, 2.1], [-.1, 5.6, 1.2], 4);
+      TP.spawn({ next: function () { if (!on) return { done: true }; t += .11; var s = Math.floor(t * 9) % 2; a.pose[0] = [-58 - 7 * s, 0, 12]; a.pose[1] = [-65 + 7 * s, 0, -12]; if (!TP.skipping) TP.sound('key'); return { done: false, value: .11 }; } }); yield 2.4; on = false; a.feel('pleased'); yield .6;
     })());
   };
   /* ---------- field ordering officers ---------- */

@@ -91,6 +91,14 @@
     var uv = sg.geometry.attributes.uv; for (i = 0; i < uv.count; i++) uv.setY(i, 1 - uv.getY(i));
     sg.rotation.x = Math.PI / 2; sg.position.set(-5.4, -4.465, 2.15); scene.add(sg);
 
+    /* the legal office: one more unit of the kind people live in, with its own sign on the roof */
+    var lg = W.legal = new T.Group(), unit = W.layers.housing.parts[0].children[0], lm = unit.material.clone(); lm.color.set('#d9e2f2'); var lu = new T.Mesh(unit.geometry, lm); lu.castShadow = lu.receiveShadow = true; lg.add(lu, new TP.Parts().box([.07, .07, .8], [-.85, -1.5, 2.8], '#5a3a22').box([.07, .07, .8], [.85, -1.5, 2.8], '#5a3a22').box([2.3, .07, .72], [0, -1.56, 3.02], '#7a4420').mesh());
+    function board(w, h, px, draw) { var cv = document.createElement('canvas'); cv.width = px; cv.height = Math.round(px * h / w); draw(cv.getContext('2d'), cv.width, cv.height); var t = new T.CanvasTexture(cv); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; var m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshLambertMaterial({ map: t })); m.rotation.x = Math.PI / 2; lg.add(m); return m; }
+    function scales(q, x, y, r) { q.strokeStyle = q.fillStyle = '#120a06'; q.lineWidth = r * .16; q.lineCap = 'round'; q.beginPath(); q.moveTo(x, y - r); q.lineTo(x, y + r * .85); q.moveTo(x - r * .5, y + r * .9); q.lineTo(x + r * .5, y + r * .9); q.moveTo(x - r * .85, y - r * .62); q.lineTo(x + r * .85, y - r * .62); q.stroke(); [-1, 1].forEach(function (k) { var a = x + k * r * .85; q.lineWidth = r * .07; q.beginPath(); q.moveTo(a, y - r * .62); q.lineTo(a - r * .38, y + r * .15); q.moveTo(a, y - r * .62); q.lineTo(a + r * .38, y + r * .15); q.stroke(); q.beginPath(); q.arc(a, y + r * .15, r * .44, 0, Math.PI); q.fill(); }); }
+    board(2.16, .58, 768, function (q, w, h) { q.fillStyle = '#120a06'; q.fillRect(0, 0, w, h); q.fillStyle = '#fdf0dc'; q.fillRect(9, 9, w - 18, h - 18); scales(q, 118, h / 2, 62); q.fillStyle = '#120a06'; q.font = '900 158px "Arial Black", "Archivo Black", Arial, sans-serif'; q.textBaseline = 'middle'; q.textAlign = 'center'; q.fillText('LEGAL', w * .61, h * .54, w - 270); }).position.set(0, -1.6, 3.02);
+    board(.5, .42, 160, function (q, w, h) { q.fillStyle = '#fdf0dc'; q.fillRect(0, 0, w, h); q.strokeStyle = '#120a06'; q.lineWidth = 8; q.strokeRect(4, 4, w - 8, h - 8); scales(q, w / 2, h / 2, 44); }).position.set(.09, -1.6, 1.94);
+    lg.position.set(12.7, 27.6, 0); scene.add(lg); W.foot = W.foot.concat([[11.35, 25.75, 14.05, 29.3], [13, 25.45, 14.25, 25.8]]);
+
     /* lights: sun or moon, sky fill, three tower lamps, the office door */
     var sun = W.sun = new T.DirectionalLight(0xffffff, 3); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = .04; sun.shadow.bias = -.0008; scene.add(sun, sun.target);
     W.hemi = new T.HemisphereLight(0xffffff, 0xffffff, 1); W.hemi.position.set(0, 0, 1); scene.add(W.hemi);

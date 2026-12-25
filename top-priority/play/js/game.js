@@ -95,6 +95,7 @@
     { id: 'bpa', from: 2, name: 'Agreements', title: 'Set up BPAs', tags: 'contract', at: [-6.3, -5.8], pin: [-5.9, -4.5, 1.6], text: "Water, ice, fuel, gravel and everyday camp gear are going to run out again next week, and the week after. Set up agreements now and stop starting from zero.", after: "Resupply becomes one call from now on." },
     { id: 'callhome', from: 2, name: 'Call home', title: 'Call home', again: true, max: 3, at: [-1, -5.8], pin: [-1.4, -4.6, 1.5], text: "It's evening there.", run: bump('home', 1), after: "Home +1." },
     { id: 'foo', from: 3, name: 'Ordering officers', title: 'Stand up field ordering officers', at: [9.4, .4], pin: [10.6, 2.6, 2.2], text: "Units keep walking in with fifty-dollar requests. The purchase card program is centralized, so cards for them are not coming. Appoint and train a few of their people as field ordering officers.", run: function (s) { s.foo = s.day + 1; }, after: "You get one extra slot every day, starting tomorrow." },
+    { id: 'box', from: 3, until: 5, name: 'Legal', title: 'Take the box to legal', cost: 2, at: [11.8, 24.3], pin: [12.7, 25.6, 3.7], text: "The contractor's gift is still in your desk drawer. The legal office is at the far end of camp, past the armored vehicle lot.", run: function (s) { s.gift = 'returned'; s.done.box = true; }, after: "The box went back, and it's in writing. Two slots you didn't plan to spend." },
     { id: 'idiq', from: 3, name: 'Construction IDIQ', title: 'Award a construction IDIQ', tags: 'contract', cost: 2, at: [-4.6, -5.8], pin: [-4.6, -4.5, 2.7], text: "Housing, the dining facility, the clinic, shade: it's all construction and it's all coming. Compete it once and order against it.", run: function (s) { s.idiq = s.day + R.idiqWait; } },
     { id: 'housing', from: 3, name: 'Housing', title: 'Tents to housing', tags: 'contract build', at: [-7.2, 13], pin: [-8.9, 14.4, 2.6], text: "Four hundred people are sleeping in tents that flood.", run: function (s) { bump('morale', 2)(s); s.comfort += G.idiqLive() ? 2 : 1; }, after: "Morale +2. Nobody sleeps in a puddle tonight." },
     { id: 'files', from: 3, name: 'Files', title: 'Catch up the files', again: true, max: 3, at: [-2.4, -5.9], pin: [-2.4, -4.5, 2], text: "Write down what you did and why, while you still remember.", run: function (s) { bump('file', 3)(s); s.paper = 0; }, after: "File +3. Nobody will notice today." },
@@ -143,9 +144,9 @@
   G.idiqLive = function () { var s = G.s; return !!s.idiq && s.day >= s.idiq; };
   function price(s, j) { if ((/^resupply/.test(j.id) || j.id === 'waterpoint') && s.done.bpa) return 0; var n = j.id === 'armor' ? (s.done.process ? 1 : 2) : has(j, 'build') ? (G.idiqLive() ? 1 : 2) : j.cost || 1; if (has(j, 'bulky') && s.vehicle === 'car') n++; if (has(j, 'downtown') && s.vehicle === 'truck') n++; if (has(j, 'downtown') && s.vehicle === 'car' && s.carFree) n--; if (has(j, 'card') && !s.quick && did('reps')) n--; return Math.max(0, n); }
   function view(id) {
-    var s = G.s, j = BY[id], money = has(j, 'spend') || has(j, 'contract') || has(j, 'card'), v = { id: id, title: j.title, text: j.text, cost: price(s, j), scene: /^resupply/.test(id) ? 'resupply' : id === 'visitor' ? 'stage' : id, act: 'Do it', gone: s.day < (j.from || 1) || s.day > (j.until || 99) || !!s.done[id] || !!(j.needs && !s.done[j.needs]) || (id === 'tanker' && (!s.flew || s.dryJets)) || (id === 'fuel' && !s.bed) || (id === 'ucc2' && s.ucc !== 'leave') || !!(j.again && s.today[id]) || (s.count[id] || 0) >= (j.max || 99) || (has(j, 'fun') && !funOpen(s, id)), today: !!s.today[id], at: j.at,
+    var s = G.s, j = BY[id], money = has(j, 'spend') || has(j, 'contract') || has(j, 'card'), v = { id: id, title: j.title, text: j.text, cost: price(s, j), scene: /^resupply/.test(id) ? 'resupply' : id === 'visitor' ? 'stage' : id, act: 'Do it', gone: s.day < (j.from || 1) || s.day > (j.until || 99) || !!s.done[id] || !!(j.needs && !s.done[j.needs]) || (id === 'tanker' && (!s.flew || s.dryJets)) || (id === 'fuel' && !s.bed) || (id === 'ucc2' && s.ucc !== 'leave') || (id === 'box' && s.gift !== 'take') || !!(j.again && s.today[id]) || (s.count[id] || 0) >= (j.max || 99) || (has(j, 'fun') && !funOpen(s, id)), today: !!s.today[id], at: j.at,
       why: money && !s.done.finance ? NOFIN : has(j, 'contract') && !writeOK(s) ? noNet(s) : has(j, 'card') && !cardOK(s) ? 'Your card and SF 44s arrive on day 3.' : has(j, 'spend') && !cardOK(s) && !writeOK(s) ? 'Your card and SF 44s arrive on day 3, and there is no network for a contract.' : has(j, 'downtown') && !s.vehicle ? "You need a vehicle to get downtown." : null };
-    if (id === 'beddown') v.text += " Done so far: " + s.bed + " of 3."; if ((/^resupply/.test(id) || id === 'waterpoint') && s.done.bpa) v.text += " It's one call on the agreement."; else if (has(j, 'card') && did('reps') && !s.quick && !v.cost) v.text += " You got your reps in, so this one won't slow you down.";
+    if (id === 'box') { v.act = 'Turn it in'; if (s.day === 5) v.text = "The box is still in your drawer. Legal wants gifts reported right away, and it's been two days already."; } if (id === 'beddown') v.text += " Done so far: " + s.bed + " of 3."; if ((/^resupply/.test(id) || id === 'waterpoint') && s.done.bpa) v.text += " It's one call on the agreement."; else if (has(j, 'card') && did('reps') && !s.quick && !v.cost) v.text += " You got your reps in, so this one won't slow you down.";
     if (id === 'idiq' && !v.why) v.text += " It takes two slots now, and it's ready to use " + (R.idiqWait > 1 ? 'in ' + (R.idiqWait === 3 ? 'three' : 'two') + ' days.' : 'tomorrow.'); if (id === 'armor' && !s.done.process) v.text += " Nobody has written down what they need, so this takes two slots. A buying process would make it one."; if (has(j, 'build') && !G.idiqLive()) v.text += s.done.idiq ? " Your IDIQ is ready on day " + s.idiq + ", and then this costs one slot." : " On its own contract, this takes two slots."; if (id === 'network' && did('kit')) v.text = 'You already have what you need offline. This can wait.'; if (id === 'waterrun' && s.day === 3) v.text += " Last day to fix it before morale drops.";
     if (id === 'bunkers') {
       v.cost = 1; v.gone = s.day < 2 && !did('call');
@@ -176,16 +177,37 @@
     }
     if (id === 'lease') { scene(S.lot, function () { ask('Pick a vehicle', '', [['car', 'The car', 'Clean, comfortable, easy to park.'], ['van', 'The van', 'It runs. It is the ugliest vehicle on the lot.'], ['truck', 'The truck', 'Top of the line. Brand new.']], function (car) { scene(function () { return S.take(car); }, function () { s.vehicle = car; if (car === 'truck') s.m.morale = clampM(s.m.morale + 1); v.at = [-.3, .8]; finish(car === 'truck' ? "Morale +1. The truck is yours." : "The " + car + " is yours."); }); }); }); return; }
     if (/^(band|movie|cookout)$/.test(id)) ['band', 'movie', 'cookout'].forEach(function (n) { if (n !== id) W.set(n, false); }); if (/^(movie|cookout)$/.test(id) && s.done.visitor) W.set('stage', false);      /* they share the same patch of gravel */
-    scene(S[v.scene], function () { finish(); });
+    mark(id === 'bunkers' ? BK[v.scene] : id === 'box' ? 'Took the box to legal' : v.title, id === 'bunkers' ? "The commander's request" : ''); scene(S[v.scene], function () { finish(); });
+  }
+  /* ---------- notes: say why, if you feel like it ----------
+     Every job and every choice puts a small button in the scene that follows (M on a keyboard). It never stops the game unless it's pressed.
+     The end of the day has the same button, with a list of everything done that day, for anyone who'd rather explain it later. */
+  var BK = { define: 'Defined the bunkers', funds: 'Got the bunkers funded', solicit: 'Solicited the bunkers', order: 'Ordered the bunkers on the IDIQ', award: 'Awarded the bunkers', access: 'Got the bunker crew on base', inspect: 'Accepted the bunkers' };
+  /* w is what the player did, c is a stand-in for the ending card when w would give the story away */
+  function mark(w, card, d) { var s = G.s, m = { d: d === undefined ? s.day : d, w: w }, a = s.acts || (s.acts = []); if (card) m.c = card; if (!a.some(function (x) { return x.d === m.d && x.w === w; })) a.push(m); G.memo = m; }
+  function dayOf(n) { return n.d ? 'Day ' + n.d : 'Before you left'; }
+  function dayNotes(d) { return (G.s.notes || []).some(function (n) { return n.d === d; }) ? 'Edit your notes' : 'Add a note'; }
+  var SAID = { 'A small box': { take: 'Took the box', back: 'Handed the box back' }, "He's not happy": { take: 'Took the box after all', back: 'Said no again' }, 'Pick a vehicle': { car: 'Picked the car', van: 'Picked the van', truck: 'Picked the truck' }, 'Trouble at home': { deal: 'Dealt with the trouble at home', leave: 'Left the trouble at home' }, 'Trouble at home again': { deal: 'Dealt with home again', leave: 'Left home for later again' }, 'Forty air conditioners': { fix: 'Paid for the air conditioners', leave: 'Left the air conditioners for later' }, 'The freeze': { salt: 'Paid up for the salt', skip: 'Skipped the salt' }, 'A part from downtown': { go: 'Went downtown', wait: 'Took his word and stayed' } }, writing = null;
+  function noteFor(m) { return (G.s.notes || (G.s.notes = [])).filter(function (n) { return n.d === m.d && n.w === m.w; })[0]; }
+  function fillMemo(m) {
+    writing = m; var n = noteFor(m); $('memoh').textContent = dayOf(m) + (m.w ? ': ' + m.w : ''); $('memot').value = n ? n.t : ''; $('about').hidden = !m.all;
+    if (m.all) { $('about').textContent = ''; m.all.forEach(function (x) { var b = document.createElement('button'); b.className = 'chip' + (noteFor(x) ? ' has' : ''); b.textContent = x.w || 'The whole day'; b.setAttribute('aria-pressed', x.w === m.w); b.onclick = function () { keepMemo(); fillMemo(Object.assign({ all: m.all }, x)); $('memot').focus(); }; $('about').appendChild(b); }); }
+  }
+  function openMemo(m) { if (!m || writing) return; G.paused = true; if (ac) ac.suspend(); fillMemo(m); $('memo').hidden = false; $('memot').focus(); }
+  function openDay() { var d = G.s.day; openMemo({ d: d, w: '', all: [{ d: d, w: '' }].concat((G.s.acts || []).filter(function (x) { return x.d === d; })) }); }
+  function keepMemo() { var m = writing, n = noteFor(m), t = $('memot').value.replace(/\s+/g, ' ').trim().slice(0, 140), N = G.s.notes; if (n && !t) N.splice(N.indexOf(n), 1); else if (n) n.t = t; else if (t) { n = { d: m.d, w: m.w, t: t }; if (m.c) n.c = m.c; N.push(n); N.sort(function (a, b) { return a.d - b.d; }); } return t; }
+  function closeMemo(keep) {
+    if (!writing) return; var m = writing, t = keep ? keepMemo() : ''; writing = null; G.paused = false; $('memot').blur(); $('memo').hidden = true; if (ac) ac.resume(); tapped = false;
+    if (keep && !m.all) $('why').textContent = t ? 'Edit note' : 'Add a note'; $('daynote').textContent = dayNotes(G.s.day);
   }
   /* a question with a few answers, over whatever the camera is looking at */
   function ask(title, html, opts, then) {
     G.mode = 'pick'; document.body.dataset.mode = 'pick'; $('pick').innerHTML = '<h2>' + title + '</h2>' + html + opts.map(function (o) { return opts.length > 1 ? '<button class="opt" data-pick="' + o[0] + '"' + (o[3] ? ' disabled' : '') + '><b>' + o[1] + '</b>' + (o[2] ? '<span>' + o[2] + '</span>' : '') + '</button>' : '<button class="btn" data-pick="' + o[0] + '">' + o[1] + '</button>'; }).join(''); $('pick').hidden = false;
-    G.choose = function (x) { G.choose = null; $('pick').hidden = true; then(x); };
+    G.choose = function (x) { G.choose = null; $('pick').hidden = true; G.memo = null; if (SAID[title] && SAID[title][x]) mark(SAID[title][x]); then(x); };
   }
   G.doJob = doJob; G.endDay = endDay; G.start = start; G.finish = finish; G.headHome = headHome; G.resume = resume; G.board = openBoard; G.skipTo = skipTo; 
   function settle(at) { G.near = G.want = null; S.marks(); c.coon.at(at[0], at[1], 0); W.refresh(); G.mode = 'roam'; camSnap(); }
-  function scene(fn, then) { G.mode = 'scene'; $('note').hidden = $('card').hidden = true; G.path = null; G.dir = [0, 0]; c.coon.speed = 0; document.body.dataset.mode = 'scene'; hideMarks(); TP.play((function* () { yield* fn(); yield ui.quiet(); })(), function () { hush(); $('bubble').hidden = $('tell').hidden = true; bub = null; TP.show('camp'); then(); document.body.dataset.mode = G.mode; }); }
+  function scene(fn, then) { G.mode = 'scene'; $('note').hidden = $('card').hidden = true; G.path = null; G.dir = [0, 0]; c.coon.speed = 0; document.body.dataset.mode = 'scene'; hideMarks(); $('why').hidden = !G.memo; $('why').textContent = 'Add a note'; TP.play((function* () { yield* fn(); yield ui.quiet(); })(), function () { hush(); G.memo = null; $('why').hidden = true; $('bubble').hidden = $('tell').hidden = true; bub = null; TP.show('camp'); then(); document.body.dataset.mode = G.mode; }); }
   function note(t) { var e = $('note'); e.textContent = t; e.hidden = false; clearTimeout(note.t); note.t = setTimeout(function () { e.hidden = true; }, 4200); }
 
   /* ---------- the panels ---------- */
@@ -201,7 +223,7 @@
       return '<li' + (j.id === 'bunkers' ? ' class="big"' : '') + '><h3>' + v.title + '</h3><em>' + (v.idle ? 'Waiting' : costText(v.cost)) + '</em><p>' + v.text + '</p>' + (v.why ? '<p class="why">' + v.why + '</p>' : '<button class="btn" data-go="' + j.id + '">' + v.act + '</button>') + '</li>'; }).join('');
     $('late').hidden = s.late || s.noLate; $('boardmsg').textContent = left(s) ? 'Everything here is somebody\'s top priority. You have ' + left(s) + (left(s) === 1 ? ' slot' : ' slots') + ' left.' : s.noLate ? 'You\'re out of slots, and too tired to work late. Call it a day.' : s.late ? 'You\'re out of slots, and you already worked late. Call it a day.' : 'You\'re out of slots. Work late for one more, or call it a day.'; $('board').hidden = false; $('board').scrollTop = 0;
   }
-  function closeAll() { hush(); ['board', 'near', 'end', 'title', 'done', 'pick'].forEach(function (i) { $(i).hidden = true; }); }
+  function closeAll() { hush(); closeMemo(true); ['board', 'memo', 'share', 'near', 'end', 'title', 'done', 'pick'].forEach(function (i) { $(i).hidden = true; }); }
   function near(id) { if (G.zoomTo) id = null; if (G.near === id) return; G.near = id; var e = $('near'); if (!id) { e.hidden = true; return; } var v = view(id); if (v.gone || v.idle) { e.hidden = true; return; }
     e.innerHTML = '<h3>' + v.title + '</h3><em>' + costText(v.cost) + '</em><p>' + v.text + '</p>' + (v.why ? '<p class="why">' + v.why + '</p>' : '<button class="btn" data-do="' + id + '">' + v.act + '</button>'); e.hidden = false; }
   var WORD = ['', 'Eleven', 'Ten', 'Nine', 'Eight', 'Seven', 'Six', 'Five', 'Four', 'Three', 'Two', 'One'];
@@ -224,10 +246,10 @@
       if (d === 8) add(s.salt ? 'pos' : 'neg', s.salt ? "The ice is gone. You still have the receipt." : "Everything is still under ice. Tomorrow nothing moves."); if (s.today.ucc2) add('pos', "The air conditioners are paid for."); else if (d >= 7 && s.ucc === 'leave' && !s.done.ucc2) add('neg', "Forty air conditioners are running and nobody has been paid for them.");
       if (d === 9) add(s.late9 ? 'neg' : 'pos', s.late9 ? "The generator part will arrive on day 11." : S.trusts(s) === 2 ? "The generator is running again." : "The generator part arrives in the morning."); if (s.today.sign) add('pos', "The gate has a name."); if (s.today.visitor) add('pos', "The stage is up and the flags are out."); else if (d === 11) add('', "The visitor will see the camp as it is."); if (s.today.handover) add('pos', "The handover folder is ready."); else if (d === 11 && !s.done.handover) add('', "The handover folder is still in pieces.");
       s.fun.concat(s.fun10).forEach(function (id) { if (s.today[id]) add('pos', { gym: "The gym is full.", coffee: "There's real coffee on camp.", sports: "There's a volleyball game most evenings now.", barber: "The barber has a line.", laundry: "Uniforms come back folded.", gaming: "The game tent is loud.", pizza: "The first pizzas are gone already.", movie: "Movie night went late.", cookout: "The unit finally had an evening off.", bazaar: "The bazaar packed up at sundown." }[id]); });
-      if (s.today.files) add('pos', "Your files are caught up.");
+      if (s.today.files) add('pos', "Your files are caught up."); if (s.today.box) add('pos', "The box went back, and legal has it in writing."); else if (d >= 3 && d <= 5 && s.gift === 'take') add('', "There's a small box in your desk drawer." + (d === 3 ? " The legal office is at the far end of camp." : ""));
       if (s.late && s.lateRow + 1 >= R.lateNights) add('neg', "That's " + (R.lateNights === 3 ? 'three' : 'two') + " late nights in a row. You'll oversleep and lose a slot tomorrow.");
       add(s.bk ? 'pos' : 'neg', s.bk === 0 ? "The bunkers haven't been started. " + WORD[d] + (d === 11 ? " day left." : " days left.") : s.bk === 1 ? "The bunkers are defined. Next step: funds." : s.bk === 2 ? (d < s.ready ? "Funds for the bunkers certify in the morning." : "The bunkers are funded. Next step: solicit.") : s.bk === 3 ? (d < s.ready ? "The bunkers are out for offers, due on day " + s.ready + "." : "Offers for the bunkers are in. Next step: award.") : s.bk === 4 ? "The bunkers are awarded. The contractor is still outside the gate." : s.bk === 6 ? "The bunkers are built and accepted." : d >= s.built ? "The bunkers are built. Nobody has inspected them yet." : "The bunkers will be built on day " + s.built + ".");
-      $('endh').textContent = 'End of day ' + d; $('next').textContent = 'Start day ' + (d + 1); $('endlist').innerHTML = L.map(function (l) { return '<li class="' + l[0] + '">' + l[1] + '</li>'; }).join(''); $('endm').innerHTML = $('meters').innerHTML; $('end').hidden = false; $('end').scrollTop = 0;
+      $('endh').textContent = 'End of day ' + d; $('daynote').textContent = dayNotes(d); $('next').textContent = 'Start day ' + (d + 1); $('endlist').innerHTML = L.map(function (l) { return '<li class="' + l[0] + '">' + l[1] + '</li>'; }).join(''); $('endm').innerHTML = $('meters').innerHTML; $('end').hidden = false; $('end').scrollTop = 0;
     });
   }
   function lot() { ['car', 'van', 'truck'].forEach(function (n, i) { if (G.s.vehicle !== n) W.park(n, 6.6 + i * 3, 9.6, 0); }); }
@@ -257,7 +279,8 @@
     steps.push(function (go) { scene([0, 0, S.morning, S.morning3, S.morning4, S.jets, S.morning6, S.ucc, S.freeze, s.done.drone ? S.intel : S.errand, S.morning10, S.visitor][d], go); });
     if (d === 2 && !did('call')) steps.push(function (go) { scene(S.brief, go); });
     if (up) steps.push(function (go) { scene(S.built, function () { L.push(['pos', 'The bunkers are built. Walk through them and accept the work.']); go(); }); });
-    if (d === 3) steps.push(function (go) { scene(S.gift, function () { TP.show('office'); TP.setCam([.55, 3.35, 2.1], [.02, 5.6, 1.15], 30); ask('A small box', '', [['take', 'Take it'], ['back', 'Hand it back']], function (x) { s.gift = x; scene(x === 'take' ? S.giftTake : S.giftBack, go); }); }); });
+    if (d === 3) steps.push(function (go) { scene(S.gift, function () { TP.show('office'); TP.setCam([.55, 3.35, 2.1], [.02, 5.6, 1.15], 30); ask('A small box', '', [['take', 'Take it'], ['back', 'Hand it back']], function (x) { s.gift = x; if (x === 'take') return scene(S.giftTake, go);
+      scene(S.giftUpset, function () { TP.show('office'); TP.setCam([.75, 2.9, 2.25], [.1, 5.5, .9], 32); ask("He's not happy", '<p>The box is still on your desk.</p>', [['take', 'Take the box after all'], ['back', "It's still a no"]], function (y) { s.gift = y; s.pushed = true; scene(function () { return y === 'take' ? S.giftTake(true) : S.giftBack(); }, go); }); }); }); }); });
     if (d === 4 && !did('home')) steps.push(function (go) { scene(S.homeRing, function () { TP.show('office'); TP.setCam([.85, 3.35, 1.95], [.08, 5.4, 1.1], 28); ask('Trouble at home', '<p>A bill went to collections and nobody there can sign for you.</p>', [['deal', 'Deal with it', 'Takes one slot today.'], ['leave', 'Leave it', 'Home drops by 2.']], function (x) { scene(x === 'deal' ? S.homeDeal : S.homeLeave, function () { if (x === 'deal') { s.used++; L.push(['', "Sorting out the problem at home took a slot."]); } else hit('home', -2, "you left a problem at home."); go(); }); }); }); });
     if (d === 7) steps.push(function (go) { var backed = s.m.morale >= R.backing, full = left(s) < 1 && !backed; TP.setCam([-2.2, -5.4, 2.4], [.4, -9.6, 1.3], 26); ask('Forty air conditioners', '<p>Nobody in your office ordered them. The vendor wants to be paid.</p>', (full ? [] : [['fix', 'Fix it now', backed ? 'The commander backs you. No slot.' : 'Takes one slot today.']]).concat([['leave', 'Leave it for now', 'He keeps his invoice, and he\'ll be back.']]), function (x) { s.ucc = x; scene(x === 'fix' ? S.uccFix : S.uccLeave, function () { if (x === 'fix') { s.uccSlot = !backed; if (!backed) s.used++; L.push(['pos', "The vendor gets paid and it's over." + (backed ? '' : ' It took a slot.')]); } else L.push(['', "Forty air conditioners are running and nobody has been paid for them."]); go(); }); }); });
     /* the freeze: pay five times the price in cash, or let the camp stand still for a day */
@@ -304,16 +327,30 @@
     good: ['Bunkers, and a camp people liked', function () { return 'Nobody was hurt, and people will talk about that camp for years.'; }, 'endGood']
   };
   function finish(kind) { tally('end-' + kind);
-    var e = ENDS[kind]; save(null); function out() { if (kind === 'arrested') G.unstay = S.stay('gate'); W.scene.updateMatrixWorld(); G.mode = 'over'; G.ending = kind; $('doneh').textContent = e[0]; $('donep').textContent = e[1](G.s); ui.speak(e[1](G.s)); $('donem').innerHTML = $('meters').innerHTML; $('debrief').innerHTML = debrief(kind); $('done').hidden = false; $('done').scrollTop = 0; }
+    var e = ENDS[kind]; save(null); function out() { if (kind === 'arrested') G.unstay = S.stay('gate'); W.scene.updateMatrixWorld(); G.mode = 'over'; G.ending = kind; $('last').value = ''; $('doneh').textContent = e[0]; $('donep').textContent = e[1](G.s); ui.speak(e[1](G.s)); $('donem').innerHTML = $('meters').innerHTML; $('debrief').innerHTML = debrief(kind); $('done').hidden = false; $('done').scrollTop = 0; }
     if (e[2]) scene(S[e[2]], out); else out();
   }
+  /* ---------- the ending card ---------- */
+  var shot = null, turn = 0, wait = 0;
+  function drawShare() {
+    var s = G.s, me = ++turn; TP.endingCard({ ending: G.ending, level: LEVELS[level].label, day: s.day, meters: METERS.map(function (m) { return [m[1], s.m[m[0]]]; }), notes: (s.notes || []).filter(function (n) { return !n.off; }), last: $('last').value.replace(/\s+/g, ' ').trim() }).then(function (c) {
+      c.toBlob(function (b) { if (me !== turn || !b) return; $('fits').hidden = !c.more; $('fits').textContent = c.more === 1 ? "One note didn't fit. Untick some to choose which ones show." : c.more + " notes didn't fit. Untick some to choose which ones show."; if (shot) URL.revokeObjectURL(shot.url); shot = { file: new File([b], 'top-priority.jpg', { type: 'image/jpeg' }), url: URL.createObjectURL(b) }; $('cardpic').src = shot.url; $('send').hidden = !(navigator.canShare && navigator.canShare({ files: [shot.file] })); $('send').disabled = $('keep').disabled = false; }, 'image/jpeg', .92);
+    });
+  }
+  function pickNotes() {
+    var N = G.s.notes || [], box = $('noteslist'); $('notesrow').hidden = !N.length; $('fits').hidden = true; box.textContent = '';
+    N.forEach(function (n) { var l = document.createElement('label'), i = document.createElement('input'), t = document.createElement('span'), b = document.createElement('b'); i.type = 'checkbox'; i.checked = !n.off; i.onchange = function () { n.off = !i.checked; drawShare(); }; b.textContent = dayOf(n) + (n.w ? ': ' + n.w : ''); t.append(b, n.t); l.append(i, t); box.appendChild(l); });
+  }
+  function openShare() { tally('card'); $('done').hidden = true; $('share').hidden = false; $('share').scrollTop = 0; pickNotes(); $('send').disabled = $('keep').disabled = !shot; drawShare(); }
+  function sendCard() { if (shot) navigator.share({ files: [shot.file], text: 'My ending in Top Priority. What would you do? https://kthq.org/top-priority' }).catch(function (e) { if (e.name !== 'AbortError') keepCard(); }); }
+  function keepCard() { if (!shot) return; var a = document.createElement('a'); a.href = shot.url; a.download = 'top-priority.jpg'; document.body.appendChild(a); a.click(); a.remove(); }
   function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many || one + 's'); }
   function and(a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; }
   function debrief(kind) {
     var s = G.s, q = s.st, acc = [], paid = [], walked = [], camp, D = s.done, through = s.day, safe = s.bk >= 5 && s.built <= Math.min(12, through), b;
     PRE.forEach(function (p) { if (!did(p.id)) acc.push('Before you left, you skipped "' + p.name + '." ' + p.skipped); });
     if (s.vehicle === 'car') acc.push('You took the car. Bulky purchases took two trips, ' + plural(q.car, 'extra slot') + ' in all.'); if (s.vehicle === 'van') acc.push('You took the van. People had opinions about it. It never let you down.'); if (s.vehicle === 'truck') acc.push('You took the truck. Everyone downtown knew when you were there. It cost you ' + plural(q.truck, 'slot') + '.');
-    if (s.salt) acc.push('You paid twenty-five dollars a bag for salt. The camp kept moving.'); if (s.uccSlot) acc.push('You spent a slot cleaning up an order you never placed.');
+    if (s.salt) acc.push('You paid twenty-five dollars a bag for salt. The camp kept moving.'); if (s.uccSlot) acc.push('You spent a slot cleaning up an order you never placed.'); if (s.gift === 'returned') acc.push('You took the box, then you took it to legal. It cost you two slots.'); if (s.gift === 'back' && s.pushed) paid.push('You said no to the box. Twice.');
     if (!D.bpa && q.paid >= 2) acc.push('You restocked water, ice and fuel ' + q.paid + ' separate times. A BPA on day 2 would have made each one a phone call.'); if (!D.idiq && q.solo) acc.push('You let ' + plural(q.solo, 'construction job') + ', each on its own contract at two slots. An IDIQ on day 3 would have made each one a single slot with extras, and put the bunkers up sooner.');
     if (q.slept) acc.push('You worked late ' + plural(q.late, 'night') + ' and overslept ' + plural(q.slept, 'time') + '.');
     if (D.process) paid.push('Your buying process made people angry. After that, every requirement arrived defined.'); if (D.bpa && q.calls) paid.push('Your BPAs turned ' + plural(q.calls, 'resupply run') + ' into phone calls.'); if (q.orders) paid.push('You placed ' + plural(q.orders, 'construction order') + ' against your IDIQ, and every one came with extras.' + (s.onIdiq ? ' The bunkers skipped the wait for offers.' : '')); if (q.foo) paid.push('Your field ordering officers gave you ' + plural(q.foo, 'extra slot') + '.');
@@ -323,7 +360,8 @@
     camp = [['latrines', 'latrines and showers'], ['power', 'lights'], ['housing', 'housing'], ['shade', 'shade'], ['dining', 'a real dining facility'], ['clinic', 'a clinic'], ['internet', 'internet'], ['coffee', 'a coffee shop'], ['gym', 'a gym'], ['sports', 'a volleyball court'], ['gaming', 'a game tent'], ['barber', 'a barber shop'], ['laundry', 'a laundry'], ['pizza', 'a pizza oven'], ['armor', 'armored vehicles'], ['airfield', 'a working runway'], ['drone', 'a drone pad'], ['beddown', 'a flying unit'], ['sign', 'a name on the gate'], ['visitor', 'a stage']].filter(function (x) { return D[x[0]]; }).map(function (x) { return x[1]; }); if (safe) camp.unshift('two bunkers');
     if (safe) b = 'The bunkers were built by day ' + s.built + (s.onIdiq ? ', ordered against your IDIQ.' : '.'); else if (s.last && through >= 12) { var h = (s.hist[s.last] || []).map(function (x) { return x.charAt(0).toLowerCase() + x.slice(1); }); b = 'Day ' + s.last + ' was the last day the bunkers could still have been finished in time. ' + (h.length ? 'That day you chose: ' + and(h) + '.' : 'That day you chose nothing on the board.'); } else b = 'The bunkers were not finished.';
     function part(title, L) { return L.length ? '<h3>' + title + '</h3><ul class="lines">' + L.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>' : ''; }
-    return part('The bunkers', [b]) + part('What paid off', paid) + part('What you accepted', acc) + part('What you walked past', walked) + (camp.length ? part('What you left behind', [cap(and(camp)) + '.']) : '');
+    var mine = (s.notes || []).map(function (n) { return '<b>' + dayOf(n) + (n.w ? ': ' + n.w : '') + '</b><br>' + n.t.replace(/&/g, '&amp;').replace(/</g, '&lt;'); });
+    return part('The bunkers', [b]) + part('What paid off', paid) + part('What you accepted', acc) + part('What you walked past', walked) + (camp.length ? part('What you left behind', [cap(and(camp)) + '.']) : '') + part('Your side of the story', mine);
   }
   function cap(x) { return x.charAt(0).toUpperCase() + x.slice(1); }
 
@@ -353,8 +391,8 @@
     });
   }
   function leave(P) {
-    W.set('home', false); W.ridges.visible = true; reset(P.map(function (p) { return p.id; })); var steps = P.map(function (p) { return p.scene; }).concat('flight');
-    (function run() { var n = steps.shift(); if (n) return scene(S[n], run); ask('Wheels up', '<ul class="lines">' + PRE.map(function (p) { return '<li class="' + (did(p.id) ? 'pos' : '') + '">' + (did(p.id) ? '&#10003; ' : '&#9675; ') + p.name + '</li>'; }).join('') + '</ul><p>The two you didn\'t do are still undone.</p>', [['go', 'Land']], land); })();
+    W.set('home', false); W.ridges.visible = true; reset(P.map(function (p) { return p.id; })); var steps = P.map(function (p) { return [p.scene, p.name]; }).concat([['flight']]);
+    (function run() { var n = steps.shift(); if (n) { G.memo = null; if (n[1]) mark(n[1], '', 0); return scene(S[n[0]], run); } ask('Wheels up', '<ul class="lines">' + PRE.map(function (p) { return '<li class="' + (did(p.id) ? 'pos' : '') + '">' + (did(p.id) ? '&#10003; ' : '&#9675; ') + p.name + '</li>'; }).join('') + '</ul><p>The two you didn\'t do are still undone.</p>', [['go', 'Land']], land); })();
   }
   function land() {
     S.hideProps(); var then = function () { settle([-.6, 3.6]); W.setTime(.22); hud(); save(); note('Drag to walk. Or open the board and pick a job.'); };
@@ -418,7 +456,7 @@
   function setMuted(m) { muted = m; if (master) master.gain.value = m ? 0 : 1; ['mute', 'mute2'].forEach(function (i) { $(i).textContent = m ? 'Sound off' : 'Sound on'; }); try { localStorage.setItem('tp-muted', m ? '1' : ''); } catch (e) {} }
   function bind() {
     try { setMuted(localStorage.getItem('tp-muted') === '1'); } catch (e) { setMuted(false); }
-    document.addEventListener('visibilitychange', function () { if (ac) document.hidden ? ac.suspend() : ac.resume(); });
+    document.addEventListener('visibilitychange', function () { if (ac) document.hidden || G.paused ? ac.suspend() : ac.resume(); });
     var st = $('stage'), knob = $('stick');
     st.addEventListener('pointerdown', function (e) { TP.wake(); if (e.target.closest('button,.panel,a')) return; ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, look: CMP.look.slice() }; try { st.setPointerCapture(e.pointerId); } catch (x) {} });
     st.addEventListener('pointermove', function (e) { if (!ptr || e.pointerId !== ptr.id) return; var dx = e.clientX - ptr.x, dy = e.clientY - ptr.y, d = Math.hypot(dx, dy); if (d > 10) ptr.moved = true; if (!ptr.moved) return;
@@ -430,13 +468,14 @@
     document.addEventListener('click', function (e) {
       var b = e.target.closest('button'); if (!b) return; TP.wake(); TP.sound('ui'); var d = b.dataset;
       if (d.pin) G.want = d.pin; if (d.go) { var v = view(d.go); closeAll(); goTo(v.at, d.go); } else if (d.do) doJob(d.do); else if (d.pin) goTo(view(d.pin).at); else if (d.pick) { if (G.choose) G.choose(d.pick); } else if (d.skipto) skipTo(+d.skipto); else if (d.pre) { if (G.pre) G.pre(d.pre); } else if (d.level) { setLevel(d.level); levels(); } else if (d.howSet) setHow(d.howSet);
-      else ({ play: start, again: start, cont: resume, fly: function () { if (G.fly) G.fly(); }, boardbtn: function () { $('board').hidden ? openBoard() : closeAll(); }, shut: closeAll, next: nextDay, late: function () { var s = G.s; if (s.noLate) return; s.late = true; s.slots++; hud(); openBoard(); }, finish: endDay, skip: function () { TP.skipScene(); }, home: title, home2: title,
+      else ({ play: start, again: start, cont: resume, fly: function () { if (G.fly) G.fly(); }, boardbtn: function () { $('board').hidden ? openBoard() : closeAll(); }, shut: closeAll, next: nextDay, late: function () { var s = G.s; if (s.noLate) return; s.late = true; s.slots++; hud(); openBoard(); }, finish: endDay, skip: function () { TP.skipScene(); }, home: title, home2: title, home3: title,
         lit: function () { CMP.lit = !CMP.lit; b.textContent = CMP.lit ? 'Turn the lights out' : 'Turn the lights on'; b.setAttribute('aria-pressed', !CMP.lit); }, over: function () { G.zoomTo = G.zoomTo ? 0 : 1; b.textContent = G.zoomTo ? 'Walk' : 'Map'; },
-        mute: function () { setMuted(!muted); }, mute2: function () { setMuted(!muted); } }[b.id] || function () {})();
+        mute: function () { setMuted(!muted); }, mute2: function () { setMuted(!muted); }, why: function () { openMemo(G.memo); }, daynote: openDay, memosave: function () { closeMemo(true); }, memono: function () { closeMemo(false); }, card2: openShare, send: sendCard, keep: keepCard, unshare: function () { $('share').hidden = true; $('done').hidden = false; } }[b.id] || function () {})();
     });
     var map = { ArrowUp: [0, 1], w: [0, 1], ArrowDown: [0, -1], s: [0, -1], ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0] };
     function push() { var x = 0, y = 0; for (var k in keys) if (keys[k]) { x += map[k][0]; y += map[k][1]; } var m = Math.hypot(x, y) || 1; G.dir = [x / m, y / m]; }
-    addEventListener('keydown', function (e) { var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (map[k] && G.mode === 'roam' && $('board').hidden) { keys[k] = 1; push(); e.preventDefault(); } if (G.mode === 'scene' && k === ' ' && !e.target.closest('button')) { tapped = true; e.preventDefault(); } if (k === 'Escape' && !$('board').hidden) closeAll(); });
+    $('last').addEventListener('input', function () { clearTimeout(wait); wait = setTimeout(drawShare, 350); });
+    addEventListener('keydown', function (e) { if (writing) { if (e.key === 'Enter') { e.preventDefault(); closeMemo(true); } else if (e.key === 'Escape') closeMemo(false); return; } if (e.target.closest('textarea,input')) return; if ((e.key === 'm' || e.key === 'M') && G.memo && G.mode === 'scene') { e.preventDefault(); openMemo(G.memo); return; } var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (map[k] && G.mode === 'roam' && $('board').hidden) { keys[k] = 1; push(); e.preventDefault(); } if (G.mode === 'scene' && k === ' ' && !e.target.closest('button')) { tapped = true; e.preventDefault(); } if (k === 'Escape' && !$('board').hidden) closeAll(); });
     addEventListener('keyup', function (e) { var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; if (map[k] && keys[k]) { delete keys[k]; push(); } }); addEventListener('blur', function () { keys = {}; G.dir = [0, 0]; });
     addEventListener('resize', size); new ResizeObserver(size).observe($('live'));
   }
@@ -455,16 +494,18 @@
     placeBubble();
   };
   function loopFrame(now) {
-    requestAnimationFrame(loopFrame); if (window.TP_TEST || document.hidden) { last = now; return; } var raw = (now - last) / 1000; last = now; TP.step(Math.min(.05, raw)); TP.draw();
+    requestAnimationFrame(loopFrame); if (window.TP_TEST || document.hidden || G.paused) { last = now; return; } var raw = (now - last) / 1000; last = now; TP.step(Math.min(.05, raw)); TP.draw();
     /* on a slow phone, draw fewer pixels before dropping frames */
     if (raw < .3) { slow = TP.lerp(slow, raw > 1 / 38 ? 1 : 0, .02); if (slow > .75 && ratio > 1) { ratio = Math.max(1, ratio - .35); slow = 0; size(); } }
   }
   (async function () {
     try {
       TP.makeRenderer($('c')); await TP.load(function (k) { $('fill').style.width = k * 100 + '%'; }); W.build(); TP.office.build();
-      [['coon', 'raccoon'], ['rick', 'rick'], ['kurt', 'kurt'], ['penny', 'penny'], ['brandi', 'brandi'], ['mae', 'mae'], ['khalid', 'khalid'], ['moe', 'moe'], ['shop1', 'shop1'], ['shop2', 'shop2'], ['shop3', 'shop3'], ['pilot', 'pilot'], ['band1', 'band1'], ['band2', 'band2'], ['band3', 'band3'], ['relief', 'relief'], ['kin1', 'raccoon'], ['kin2', 'raccoon'], ['inv1', 'inv1'], ['inv2', 'inv2'], ['air1', 'air1'], ['air2', 'air2'], ['sq', 'squirrel']].forEach(function (p) { c[p[0]] = W.add(new TP.Actor(p[1])); });
+      [['coon', 'raccoon'], ['rick', 'rick'], ['kurt', 'kurt'], ['penny', 'penny'], ['brandi', 'brandi'], ['mae', 'mae'], ['khalid', 'khalid'], ['moe', 'moe'], ['shop1', 'shop1'], ['shop2', 'shop2'], ['shop3', 'shop3'], ['pilot', 'pilot'], ['band1', 'band1'], ['band2', 'band2'], ['band3', 'band3'], ['relief', 'relief'], ['kin1', 'raccoon'], ['kin2', 'raccoon'], ['inv1', 'inv1'], ['inv2', 'inv2'], ['air1', 'air1'], ['air2', 'air2'], ['law', 'shop3'], ['sq', 'squirrel']].forEach(function (p) { c[p[0]] = W.add(new TP.Actor(p[1])); });
       /* the family: the same raccoon in other clothes, one of them small */
       [[c.kin1, .93, '#d98f6a'], [c.kin2, .62, '#e0b75a']].forEach(function (q) { q[0].root.scale.multiplyScalar(q[1]); q[0].height *= q[1]; var m = null; q[0].root.traverse(function (o) { if (!o.isMesh) return; for (var u = o; u; u = u.parent) if (u === q[0].head) return; m = m || Object.assign(o.material.clone(), { color: new THREE.Color(q[2]) }); m.map = null; o.material = m; }); });
+      /* legal: a navy jacket and a red tie over the same shirt */
+      c.law.body.add(new TP.Parts().box([.2, .42, .74], [-.25, 0, 1.18], '#26385c').box([.2, .42, .74], [.25, 0, 1.18], '#26385c').box([.7, .05, .74], [0, .19, 1.18], '#26385c').box([.09, .03, .46], [0, -.205, 1.24], '#b3322c').box([.12, .04, .08], [0, -.21, 1.49], '#9c2a25').mesh()); c.law.arms.forEach(function (a) { a.add(new TP.Parts().box([.27, .31, .66], [0, 0, -.245], '#26385c').mesh()); });
       bind(); title(); size(); $('load').hidden = true; G.ready = true; requestAnimationFrame(loopFrame);
     } catch (e) { console.error(e); $('loadmsg').textContent = 'This phone or browser couldn\'t start the 3D view. It needs WebGL 2 (iPhone on iOS 16.4 or newer, or a current Chrome).'; }
   })();
