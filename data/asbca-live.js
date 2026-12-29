@@ -1,5 +1,5 @@
 window.KTHQ_ASBCA_DATA = {
-  "generatedAt": "2026-12-28T18:14:34.168351+00:00",
+  "generatedAt": "2026-12-29T16:01:19.428276+00:00",
   "source": {
     "name": "Armed Services Board of Contract Appeals",
     "decisionsUrl": "https://www.asbca.mil/Decisions/2026/"
@@ -7,15 +7,15 @@ window.KTHQ_ASBCA_DATA = {
   "note": "Automated KTHQ ASBCA decision watch. Official excerpts are extracted from ASBCA PDF text when available. Practitioner prompts are deterministic triage notes, not legal advice.",
   "stats": {
     "total": 18,
-    "latestDecisionDate": "2026-11-24",
-    "downloadedPdfs": 17,
-    "metadataOnly": 1,
+    "latestDecisionDate": "2026-12-09",
+    "downloadedPdfs": 18,
+    "metadataOnly": 0,
     "outcomes": {
-      "dismissed": 9,
-      "unclassified": 2,
-      "settled": 3,
-      "sustained": 2,
-      "procedural": 2
+      "procedural": 3,
+      "dismissed": 6,
+      "unclassified": 3,
+      "settled": 4,
+      "sustained": 2
     },
     "sourceStatus": {
       "decisionsPage": {
@@ -24,14 +24,208 @@ window.KTHQ_ASBCA_DATA = {
         "readerUrl": "https://r.jina.ai/http://r.jina.ai/http://https://www.asbca.mil/Decisions/2026/",
         "mode": "reader-markdown",
         "error": "",
-        "linksFound": 255,
+        "linksFound": 263,
         "linksUsed": 18
       }
     }
   },
   "items": [
     {
-      "id": "2026-11-24-momshe-s-cleaners-llc-1",
+      "id": "2026-12-09-kilgore-flares-company-llc-0",
+      "caseName": "Kilgore Flares Company LLC",
+      "caseNumberText": "ASBCA Nos. 64392, 64393, 64394, 64395",
+      "caseNumbers": [
+        "ASBCA No. 64392",
+        "ASBCA No. 64393",
+        "ASBCA No. 64394",
+        "ASBCA No. 64395"
+      ],
+      "decisionDate": "2026-12-09",
+      "displayDate": "Dec 9, 2026",
+      "decisionType": "Non-dispositive",
+      "outcome": "procedural",
+      "outcomeLabel": "Motion / partial ruling",
+      "judge": "Melnick",
+      "officialExcerpt": "The government's motion is granted respecting Count III. It is otherwise denied.",
+      "tags": [],
+      "practitionerPrompt": "This is a motion or partial ruling, not necessarily the final outcome of the appeal. Read the current order and reasoning before applying it.",
+      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/Published%20Version%20Protective%20Order%2064392%20et%20al.%20Kilgore%20Flares%20Company%20LLC%2012.9.26%20NonDispDec.pdf?ver=2QTDUs8FQhpav7cDKZ76fQ%3d%3d",
+      "filename": "Published Version Protective Order 64392 et al. Kilgore Flares Company LLC 12.9.26 NonDispDec.pdf",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-12-04-tranlogistics-llc-1",
+      "caseName": "TranLogistics, LLC",
+      "caseNumberText": "ASBCA No. 64568",
+      "caseNumbers": [
+        "ASBCA No. 64568"
+      ],
+      "decisionDate": "2026-12-04",
+      "displayDate": "Dec 4, 2026",
+      "decisionType": "Dismissal",
+      "outcome": "dismissed",
+      "outcomeLabel": "Dismissed",
+      "judge": "Marquez",
+      "officialExcerpt": "The appeal is dismissed without prejudice.",
+      "tags": [],
+      "practitionerPrompt": "Dismissals often turn on threshold mistakes. New specialists should read these for what must happen before the Board can reach the merits.",
+      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=z2p7AHZyNBQ%3d&portalid=143",
+      "filename": "LinkClick.aspx",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-12-03-thrifty-alsaraya-tourist-car-rental-2",
+      "caseName": "Thrifty (Alsaraya) Tourist Car Rental",
+      "caseNumberText": "ASBCA Nos. 64192, 64193",
+      "caseNumbers": [
+        "ASBCA No. 64192",
+        "ASBCA No. 64193"
+      ],
+      "decisionDate": "2026-12-03",
+      "displayDate": "Dec 3, 2026",
+      "decisionType": "Dismissal",
+      "outcome": "dismissed",
+      "outcomeLabel": "Dismissed",
+      "judge": "Wilson",
+      "officialExcerpt": "The dispute has been settled. The appeals are dismissed with prejudice.",
+      "tags": [
+        "Settlement"
+      ],
+      "practitionerPrompt": "Settlement dismissals are final off-ramps. Confirm authority to settle, make release language clear, and document why the appeal can be dismissed.",
+      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=YOqQoyCn9SE%3d&portalid=143",
+      "filename": "LinkClick.aspx",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-12-03-erik-robinson-d-b-a-the-artwork-factory-3",
+      "caseName": "Erik Robinson d/b/a The Artwork Factory",
+      "caseNumberText": "ASBCA Nos. 63727, 63809",
+      "caseNumbers": [
+        "ASBCA No. 63727",
+        "ASBCA No. 63809"
+      ],
+      "decisionDate": "2026-12-03",
+      "displayDate": "Dec 3, 2026",
+      "decisionType": "Decision",
+      "outcome": "unclassified",
+      "outcomeLabel": "Read Decision",
+      "judge": "Melnick",
+      "officialExcerpt": "No verified current disposition excerpt available. Open the official PDF for the Board's reasoning.",
+      "tags": [],
+      "practitionerPrompt": "No current holding has been verified. Consult the official PDF.",
+      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=naXp7JyKMQQ%3d&portalid=143",
+      "filename": "LinkClick.aspx",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-12-01-nova-group-inc--4",
+      "caseName": "NOVA Group, Inc.",
+      "caseNumberText": "ASBCA Nos. 64282, 64283, 64612",
+      "caseNumbers": [
+        "ASBCA No. 64282",
+        "ASBCA No. 64283",
+        "ASBCA No. 64612"
+      ],
+      "decisionDate": "2026-12-01",
+      "displayDate": "Dec 1, 2026",
+      "decisionType": "Consent judgment",
+      "outcome": "settled",
+      "outcomeLabel": "Settled",
+      "judge": "Wilson",
+      "officialExcerpt": "It is the Board's decision, pursuant to 41 U.S.C. \u00a7\u00a7 7105(e), 7108(b), and the parties' stipulation and agreement, that the appeals are sustained. In the nature of a consent judgment, the Board makes a monetary award to appellant in the amount of $1,985,874.26. This amount is inclusive of Contract Disputes Act interest. No further interest shall be paid.",
+      "tags": [
+        "Settlement",
+        "CDA process"
+      ],
+      "practitionerPrompt": "Consent judgments are a practical off-ramp. Use them when exposure is clear and the negotiated number is better than continued litigation.",
+      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=w9dpQAe1BwQ%3d&portalid=143",
+      "filename": "LinkClick.aspx",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-12-01-hypersonic-force-llc-7",
+      "caseName": "Hypersonic Force, LLC",
+      "caseNumberText": "ASBCA No. 64717",
+      "caseNumbers": [
+        "ASBCA No. 64717"
+      ],
+      "decisionDate": "2026-12-01",
+      "displayDate": "Dec 1, 2026",
+      "decisionType": "Dismissal",
+      "outcome": "unclassified",
+      "outcomeLabel": "Read Decision",
+      "judge": "Wilson",
+      "officialExcerpt": "Appellant has requested to dismiss this appeal with prejudice. The government does not oppose the request. Accordingly, it is dismissed from the Board's docket with prejudice.",
+      "tags": [],
+      "practitionerPrompt": "No current holding has been verified. Consult the official PDF.",
+      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=o7N-dbQjmBI%3d&portalid=143",
+      "filename": "LinkClick.aspx",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-12-01-herve-cody-contractors-llc-6",
+      "caseName": "Herve Cody Contractors LLC",
+      "caseNumberText": "ASBCA Nos. 64565, 64619, 64620",
+      "caseNumbers": [
+        "ASBCA No. 64565",
+        "ASBCA No. 64619",
+        "ASBCA No. 64620"
+      ],
+      "decisionDate": "2026-12-01",
+      "displayDate": "Dec 1, 2026",
+      "decisionType": "Decision",
+      "outcome": "procedural",
+      "outcomeLabel": "Motion / partial ruling",
+      "judge": "McLish",
+      "officialExcerpt": "The government's motion to dismiss ASBCA No. 64565 for failure to state a claim upon which relief can be granted is denied.",
+      "tags": [
+        "Motions"
+      ],
+      "practitionerPrompt": "This is a motion or partial ruling, not necessarily the final outcome of the appeal. Read the current order and reasoning before applying it.",
+      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=esb4pNu6xEE%3d&portalid=143",
+      "filename": "LinkClick.aspx",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-12-01-american-technical-services-inc--5",
+      "caseName": "American Technical Services, Inc.",
+      "caseNumberText": "ASBCA No. 64550",
+      "caseNumbers": [
+        "ASBCA No. 64550"
+      ],
+      "decisionDate": "2026-12-01",
+      "displayDate": "Dec 1, 2026",
+      "decisionType": "Dismissal",
+      "outcome": "dismissed",
+      "outcomeLabel": "Dismissed",
+      "judge": "Wilson",
+      "officialExcerpt": "The dispute has been settled. The appeal is dismissed with prejudice.",
+      "tags": [
+        "Settlement"
+      ],
+      "practitionerPrompt": "Settlement dismissals are final off-ramps. Confirm authority to settle, make release language clear, and document why the appeal can be dismissed.",
+      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=SAeu8A3Q2wo%3d&portalid=143",
+      "filename": "LinkClick.aspx",
+      "sourceStatus": "reader-extracted",
+      "sourceStatusLabel": "ASBCA PDF text extracted",
+      "sourceError": ""
+    },
+    {
+      "id": "2026-11-24-momshe-s-cleaners-llc-9",
       "caseName": "Momshe's Cleaners LLC",
       "caseNumberText": "ASBCA No. 64221",
       "caseNumbers": [
@@ -55,7 +249,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-24-m-a-mortenson-company-0",
+      "id": "2026-11-24-m-a-mortenson-company-8",
       "caseName": "M.A. Mortenson Company",
       "caseNumberText": "ASBCA No. 64701",
       "caseNumbers": [
@@ -77,7 +271,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-20-boeing-company-2",
+      "id": "2026-11-20-boeing-company-10",
       "caseName": "Boeing Company",
       "caseNumberText": "ASBCA No. 64456-ADR",
       "caseNumbers": [
@@ -102,7 +296,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-17-flatiron-dragados-sukut-joint-venture-3",
+      "id": "2026-11-17-flatiron-dragados-sukut-joint-venture-11",
       "caseName": "Flatiron/Dragados/Sukut Joint Venture",
       "caseNumberText": "ASBCA No. 62970",
       "caseNumbers": [
@@ -124,7 +318,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-ocean-construction-services-inc--8",
+      "id": "2026-11-16-ocean-construction-services-inc--16",
       "caseName": "Ocean Construction Services, Inc.",
       "caseNumberText": "ASBCA Nos. 63392, 63393, 63394, 63537, 63860",
       "caseNumbers": [
@@ -152,7 +346,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-monmouth-solutions-inc--4",
+      "id": "2026-11-16-monmouth-solutions-inc--12",
       "caseName": "Monmouth Solutions, Inc.",
       "caseNumberText": "ASBCA No. 64626",
       "caseNumbers": [
@@ -176,7 +370,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-flatland-realty-llc-7",
+      "id": "2026-11-16-flatland-realty-llc-15",
       "caseName": "Flatland Realty, LLC",
       "caseNumberText": "ASBCA No. 63409",
       "caseNumbers": [
@@ -200,7 +394,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-data-monitor-systems-inc--5",
+      "id": "2026-11-16-data-monitor-systems-inc--13",
       "caseName": "Data Monitor Systems, Inc.",
       "caseNumberText": "ASBCA No. 64449",
       "caseNumbers": [
@@ -225,7 +419,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-16-bowen-engineering-corporation-6",
+      "id": "2026-11-16-bowen-engineering-corporation-14",
       "caseName": "Bowen Engineering Corporation",
       "caseNumberText": "ASBCA No. 63976-ADR",
       "caseNumbers": [
@@ -250,7 +444,7 @@ window.KTHQ_ASBCA_DATA = {
       "sourceError": ""
     },
     {
-      "id": "2026-11-12-nichom-llc-9",
+      "id": "2026-11-12-nichom-llc-17",
       "caseName": "Nichom, LLC",
       "caseNumberText": "ASBCA No. 64614",
       "caseNumbers": [
@@ -267,199 +461,6 @@ window.KTHQ_ASBCA_DATA = {
       "practitionerPrompt": "This is a motion or partial ruling, not necessarily the final outcome of the appeal. Read the current order and reasoning before applying it.",
       "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=xFNjwblgPaY%3d&portalid=143",
       "filename": "LinkClick.aspx",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-11-09-yang-enterprises-inc--10",
-      "caseName": "Yang Enterprises, Inc.",
-      "caseNumberText": "ASBCA Nos. 64049, 64322, 64344, 64653",
-      "caseNumbers": [
-        "ASBCA No. 64049",
-        "ASBCA No. 64322",
-        "ASBCA No. 64344",
-        "ASBCA No. 64653"
-      ],
-      "decisionDate": "2026-11-09",
-      "displayDate": "Nov 9, 2026",
-      "decisionType": "Decision",
-      "outcome": "unclassified",
-      "outcomeLabel": "Read Decision",
-      "judge": "Ruddy",
-      "officialExcerpt": "No verified current disposition excerpt available. Open the official PDF for the Board's reasoning.",
-      "tags": [],
-      "practitionerPrompt": "No current holding has been verified. Consult the official PDF.",
-      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=7fuhWQR1MSo%3d&portalid=143",
-      "filename": "LinkClick.aspx",
-      "sourceStatus": "metadata-only",
-      "sourceStatusLabel": "ASBCA index metadata",
-      "sourceError": "Reader returned an error page, not a verified opinion."
-    },
-    {
-      "id": "2026-11-03-tuthbit-sakhour-for-contracting-12",
-      "caseName": "Tuthbit Sakhour for Contracting",
-      "caseNumberText": "ASBCA No. 64637",
-      "caseNumbers": [
-        "ASBCA No. 64637"
-      ],
-      "decisionDate": "2026-11-03",
-      "displayDate": "Nov 3, 2026",
-      "decisionType": "Dismissal",
-      "outcome": "dismissed",
-      "outcomeLabel": "Dismissed",
-      "judge": "Wilson",
-      "officialExcerpt": "The dispute has been settled. The appeal is dismissed with prejudice.",
-      "tags": [
-        "Settlement"
-      ],
-      "practitionerPrompt": "Settlement dismissals are final off-ramps. Confirm authority to settle, make release language clear, and document why the appeal can be dismissed.",
-      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/64637%20Tuthbit%20Sakhour%20for%20Contracting%2011.3.26%20Dismissal.pdf?ver=GdyRT7r1QrsqU3dluz5ksQ%3d%3d",
-      "filename": "64637 Tuthbit Sakhour for Contracting 11.3.26 Dismissal.pdf",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-11-03-l3harris-technologies-inc--14",
-      "caseName": "L3Harris Technologies, Inc.",
-      "caseNumberText": "ASBCA No. 64345",
-      "caseNumbers": [
-        "ASBCA No. 64345"
-      ],
-      "decisionDate": "2026-11-03",
-      "displayDate": "Nov 3, 2026",
-      "decisionType": "Dismissal",
-      "outcome": "dismissed",
-      "outcomeLabel": "Dismissed",
-      "judge": "Wilson",
-      "officialExcerpt": "The dispute has been settled. The appeal is dismissed with prejudice.",
-      "tags": [
-        "Settlement"
-      ],
-      "practitionerPrompt": "Settlement dismissals are final off-ramps. Confirm authority to settle, make release language clear, and document why the appeal can be dismissed.",
-      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=DP-qRi99zlI%3d&portalid=143",
-      "filename": "LinkClick.aspx",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-11-03-dependable-on-site-scan-shred-inc--13",
-      "caseName": "Dependable On-Site Scan & Shred Inc.",
-      "caseNumberText": "ASBCA No. 64502",
-      "caseNumbers": [
-        "ASBCA No. 64502"
-      ],
-      "decisionDate": "2026-11-03",
-      "displayDate": "Nov 3, 2026",
-      "decisionType": "Dismissal",
-      "outcome": "dismissed",
-      "outcomeLabel": "Dismissed",
-      "judge": "Wilson",
-      "officialExcerpt": "The dispute has been settled. The appeal is dismissed with prejudice.",
-      "tags": [
-        "Settlement"
-      ],
-      "practitionerPrompt": "Settlement dismissals are final off-ramps. Confirm authority to settle, make release language clear, and document why the appeal can be dismissed.",
-      "pdfUrl": "https://www.asbca.mil/LinkClick.aspx?fileticket=2yPdeu6DNWA%3d&portalid=143",
-      "filename": "LinkClick.aspx",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-11-03-caci-international-inc--11",
-      "caseName": "CACI International, Inc.",
-      "caseNumberText": "ASBCA No. 63663",
-      "caseNumbers": [
-        "ASBCA No. 63663"
-      ],
-      "decisionDate": "2026-11-03",
-      "displayDate": "Nov 3, 2026",
-      "decisionType": "Non-dispositive",
-      "outcome": "procedural",
-      "outcomeLabel": "Motion / partial ruling",
-      "judge": "D'Alessandris",
-      "officialExcerpt": "For the reasons stated above, we grant the government's motion for summary judgment and deny CACI's appeal with regard to Count III of its complaint.",
-      "tags": [
-        "Motions"
-      ],
-      "practitionerPrompt": "This is a motion or partial ruling, not necessarily the final outcome of the appeal. Read the current order and reasoning before applying it.",
-      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/Published%20Version%20PPROTECTIVE%20ORDER%2063663%20CACI%20International%20Inc.%20(D'Alessandris)%2011.3.26%20NonDispDecision.pdf?ver=Xr0QOkPBlBNJ-Rpfwpogeg%3d%3d",
-      "filename": "Published Version PPROTECTIVE ORDER 63663 CACI International Inc. (D'Alessandris) 11.3.26 NonDispDecision.pdf",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-10-30-valiant-integrated-services-llc-15",
-      "caseName": "Valiant Integrated Services, LLC",
-      "caseNumberText": "ASBCA No. 63808",
-      "caseNumbers": [
-        "ASBCA No. 63808"
-      ],
-      "decisionDate": "2026-10-30",
-      "displayDate": "Oct 30, 2026",
-      "decisionType": "Dismissal",
-      "outcome": "dismissed",
-      "outcomeLabel": "Dismissed",
-      "judge": "Wilson",
-      "officialExcerpt": "The appeal has been withdrawn. Accordingly, it is dismissed from the Board's docket with prejudice.",
-      "tags": [],
-      "practitionerPrompt": "Dismissals often turn on threshold mistakes. New specialists should read these for what must happen before the Board can reach the merits.",
-      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/63808%20Valiant%20Integrated%20Services%2010.30.26.pdf?ver=lEA0duSDrhptXGrn8_jnPQ%3d%3d",
-      "filename": "63808 Valiant Integrated Services 10.30.26.pdf",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-10-30-gilbane-federal-17",
-      "caseName": "Gilbane Federal",
-      "caseNumberText": "ASBCA Nos. 64404, 64405",
-      "caseNumbers": [
-        "ASBCA No. 64404",
-        "ASBCA No. 64405"
-      ],
-      "decisionDate": "2026-10-30",
-      "displayDate": "Oct 30, 2026",
-      "decisionType": "Dismissal",
-      "outcome": "dismissed",
-      "outcomeLabel": "Dismissed",
-      "judge": "Wilson",
-      "officialExcerpt": "The dispute has been settled. The appeals are dismissed with prejudice.",
-      "tags": [
-        "Settlement"
-      ],
-      "practitionerPrompt": "Settlement dismissals are final off-ramps. Confirm authority to settle, make release language clear, and document why the appeal can be dismissed.",
-      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/64404%20Gilbane%20Federal%2010.30.26.pdf?ver=d77Pc3BpiWA3cooFWp23Lw%3d%3d",
-      "filename": "64404 Gilbane Federal 10.30.26.pdf",
-      "sourceStatus": "reader-extracted",
-      "sourceStatusLabel": "ASBCA PDF text extracted",
-      "sourceError": ""
-    },
-    {
-      "id": "2026-10-30-cuebid-technologies-inc--16",
-      "caseName": "CueBid Technologies Inc.",
-      "caseNumberText": "ASBCA No. 64695",
-      "caseNumbers": [
-        "ASBCA No. 64695"
-      ],
-      "decisionDate": "2026-10-30",
-      "displayDate": "Oct 30, 2026",
-      "decisionType": "Dismissal",
-      "outcome": "dismissed",
-      "outcomeLabel": "Dismissed",
-      "judge": "Wilson",
-      "officialExcerpt": "The contracting officer's final decision from which the above-captioned appeal was taken has been withdrawn. Appellant moves to dismiss the appeal as moot. The government concurs with appellant's motion. \"[W]hen a contracting officer unequivocally rescinds a government claim, the government's action moots the appeal, leaving the Board without jurisdiction to entertain the appeal further.\" Scot Cardillo d.b.a. Eng'rs Tooling Support , ASBCA No. 62051, 22-1 BCA \u00b6 38,153 at 185,297 (citations omitted). Accordingly, the appeal is dismissed as moot.",
-      "tags": [
-        "Jurisdiction",
-        "CDA process"
-      ],
-      "practitionerPrompt": "Check the claim before the final decision: sum certain, certification, privity, and whether the contractor actually presented the same claim to the CO.",
-      "pdfUrl": "https://www.asbca.mil/Portals/143/Decisions/2026/64695%20CueBid%20Technologies%2010.30.26.pdf?ver=GdyRT7r1QrsqU3dluz5ksQ%3d%3d",
-      "filename": "64695 CueBid Technologies 10.30.26.pdf",
       "sourceStatus": "reader-extracted",
       "sourceStatusLabel": "ASBCA PDF text extracted",
       "sourceError": ""
