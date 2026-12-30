@@ -75,14 +75,22 @@ for(const d of ['reader','card'])$(d).addEventListener('click',e=>{
 $('chips').innerHTML=[['all','Everything'],...L.topics.map(t=>[t.id,t.name]),['theses','Graduate Wing']].map(([i,n])=>`<button type="button" data-f="${i}">${esc(n)}</button>`).join('');
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;list()}};
 $('q').oninput=()=>list();
+/* the theses can be narrowed by topic and year */
+let byTopic='',byYear='';
+$('fTopic').onchange=e=>{byTopic=e.target.value;list()};$('fYear').onchange=e=>{byYear=e.target.value;list()};
+function refine(found){$('refine').hidden=filter!=='theses';if(filter!=='theses')return;const opts=(el,first,rows,now)=>{el.innerHTML=`<option value="">${first}</option>`+rows.map(([v,n,c])=>`<option value="${v}"${v===now?' selected':''}>${esc(n)} (${c})</option>`).join('')};
+  const T=found.filter(b=>!byYear||year(b)===byYear),Y=found.filter(b=>!byTopic||b.topic===byTopic),n=(a,f)=>a.filter(f).length;
+  opts($('fTopic'),'All topics',L.topics.map(t=>[t.id,t.name,n(T,b=>b.topic===t.id)]).filter(r=>r[2]||r[0]===byTopic),byTopic);
+  opts($('fYear'),'All years',[...new Set(L.theses.map(year))].sort().reverse().map(y=>[y,y,n(Y,b=>year(b)===y)]).filter(r=>r[2]||r[0]===byYear),byYear)}
 function list(){
   const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
-  for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.f===filter);
-  const hit=all.filter(b=>(filter==='all'||(filter==='theses'?b.thesis:b.topic===filter))&&words.every(w=>[b.t,b.s,who(b),b.y,b.d,b.about,b.sec,topic(b.topic).name].join(' ').toLowerCase().includes(w)));
+  for(const b of $('chips').children){const on=b.dataset.f===filter;b.setAttribute('aria-pressed',on);if(on)requestAnimationFrame(()=>$('chips').scrollTo({left:b.offsetLeft-$('chips').offsetLeft-60}))}
+  const found=all.filter(b=>(filter==='all'||(filter==='theses'?b.thesis:b.topic===filter))&&words.every(w=>[b.t,b.s,who(b),b.y,b.d,b.about,b.sec,topic(b.topic).name].join(' ').toLowerCase().includes(w)));refine(found);
+  const only=filter==='theses',hit=only?found.filter(b=>(!byTopic||b.topic===byTopic)&&(!byYear||year(b)===byYear)).sort((a,b)=>b.d<a.d?-1:b.d>a.d?1:0):found;
   const row=b=>`<li><button type="button" data-id="${b.id}" style="--c:${topic(b.topic).hue}"><i></i><span><b>${esc(b.t)}</b><span>${esc(who(b))}</span><span>${b.thesis?when(b.d):esc(b.y)}${b.access==='borrow'?', borrow':b.sec?'':!b.thesis&&b.status==='older'?', predates the FAR overhaul':''}</span></span></button></li>`;
   const sec=(h,x)=>x.length?`<h3>${esc(h)}</h3><ul>${x.map(row).join('')}</ul>`:'';
-  $('count').textContent=hit.length?`${hit.filter(b=>!b.thesis).length} books and ${hit.filter(b=>b.thesis).length} theses`:'Nothing matches. Try one word, or a last name.';
-  $('list').innerHTML=L.topics.map(t=>sec(t.name,hit.filter(b=>!b.thesis&&b.topic===t.id))).join('')+sec('The Graduate Wing: NPS theses',hit.filter(b=>b.thesis));
+  $('count').textContent=hit.length?only?`${hit.length} ${hit.length===1?'thesis':'theses'}, newest first`:`${hit.filter(b=>!b.thesis).length} books and ${hit.filter(b=>b.thesis).length} theses`:'Nothing matches. Try one word, or a last name.';
+  $('list').innerHTML=only?[...new Set(hit.map(year))].map(y=>sec(y,hit.filter(b=>year(b)===y))).join(''):L.topics.map(t=>sec(t.name,hit.filter(b=>!b.thesis&&b.topic===t.id))).join('')+sec('The Graduate Wing: NPS theses',hit.filter(b=>b.thesis));
 }
 $('list').onclick=e=>{const b=e.target.closest('button');if(b)openBook(b.dataset.id)};list();
 
@@ -93,12 +101,12 @@ const script=src=>new Promise((ok,no)=>{const s=document.createElement('script')
 function load(){return loading=loading||(async()=>{
   $('loadNote').textContent='Turning on the lamps…';
   const c=document.createElement('canvas');if(!c.getContext('webgl2'))throw Error('no webgl2');
-  if(!window.THREE)await script('top-priority/play/lib/three.js');await script('library/hall.js?v=3');
+  if(!window.THREE)await script('top-priority/play/lib/three.js');await script('library/hall.js?v=4');
   await Promise.all(['40px "Libre Caslon Display"','600 20px "Libre Franklin"'].map(f=>document.fonts.load(f))).catch(()=>{});
   await new Promise(r=>setTimeout(r,30));
-  hall=window.Hall($('hall'),{L,all,topic,who,calm,play,tip:$('tip'),touch,onMove:hint,onLost:()=>{hall=null;loading=null;B.classList.remove('has3d');showList();$('count').textContent='This phone ran out of room for the 3D hall. Every book is here in the catalogue.'},
-    onBook:id=>openBook(id),onPlace:p=>{strip(p);sheet(false);if(p.id!=='desk')hint();$('where').innerHTML=`${esc(p.name)}${p.line?`<small>${esc(p.line)}</small>`:''}`;const w=p.wing||p.id==='wing';for(const b of $('places').children){b.setAttribute('aria-current',b.dataset.p===p.id);if('wing' in b.dataset)b.hidden=!w;else if('shelf' in b.dataset)b.hidden=!!w}},
-    onThing:k=>{if(k==='bell'){play('bell');setTimeout(()=>openBook(all[Math.random()*all.length|0].id),500)}if(k==='cards')showList();if(k==='ollie')play('bubble')}});
+  hall=window.Hall($('hall'),{L,all,topic,who,calm,play,tip:$('tip'),touch,onMove:hint,onLost:()=>{hall=null;fromHall=0;loading=null;B.classList.remove('has3d');showList();$('count').textContent='This phone ran out of room for the 3D hall. Every book is here in the catalogue.'},
+    onBook:id=>openBook(id),onPeek:id=>peek(id,true),onPlace:p=>{peek(null);strip(p);sheet(false);if(p.id!=='desk')hint();$('where').innerHTML=`${esc(p.name)}${p.line?`<small>${esc(p.line)}</small>`:''}`;const w=p.wing||p.id==='wing';for(const b of $('places').children){b.setAttribute('aria-current',b.dataset.p===p.id);if('wing' in b.dataset)b.hidden=!w;else if('shelf' in b.dataset)b.hidden=!!w}},
+    onThing:k=>{if(k==='bell'){play('bell');setTimeout(()=>openBook(all[Math.random()*all.length|0].id),500)}if(k==='cards')toList();if(k==='ollie')play('bubble')}});
   window.kthqHall=hall;
   $('places').innerHTML=hall.places.map(p=>`<button type="button" data-p="${p.id}"${p.wing?' data-wing hidden':L.topics.some(t=>t.id===p.id)?' data-shelf':''}>${esc(p.name)}</button>`).join('')+'<button type="button" data-p="author" data-wing hidden>Find an author</button><button type="button" data-p="surprise">Surprise me</button>';
   new ResizeObserver(()=>{if(hall)hall.inset(B.classList.contains('touch')&&B.classList.contains('walking')&&innerHeight>innerWidth?($('walk').offsetHeight-50)/2:0)}).observe($('walk'));
@@ -107,13 +115,28 @@ function load(){return loading=loading||(async()=>{
 /* phone controls */
 let hints=0;function hint(){if(++hints===6)$('help').hidden=true}
 function sheet(on){B.classList.toggle('sheet',on);$('bAll').setAttribute('aria-expanded',on);$('bAll').textContent=on?'Close':'All shelves'}
-function strip(p){const x=p.books||[];$('strip').hidden=!x.length;$('strip').innerHTML=x.map(b=>`<button type="button" data-id="${b.id}" style="--c:${b.thesis?'#1d2f4d':topic(b.topic).hue}"><b>${esc(b.t)}</b><span>${esc(who(b))}</span></button>`).join('');$('strip').scrollLeft=0}
-$('strip').onclick=e=>{const b=e.target.closest('button');if(b)openBook(b.dataset.id)};
+function strip(p){const x=p.books||[];const w=p.wing||p.id==='wing';$('strip').hidden=!x.length&&!w;$('strip').innerHTML=(w?`<button type="button" class="all" data-browse><b>See all ${L.theses.length} theses in a list</b><span>By topic or year</span></button>`:'')+x.map(b=>`<button type="button" data-id="${b.id}" style="--c:${b.thesis?'#1d2f4d':topic(b.topic).hue}"><b>${esc(b.t)}</b><span>${esc(who(b))}</span></button>`).join('');$('strip').scrollLeft=0}
+/* peek: slide a book out and show its full title without opening it */
+let peeked=null,swiping=false;
+function peek(id,scroll){peeked=id;if(hall)hall.peek(id);const b=byId.get(id);$('peek').hidden=!b;$('where').hidden=!!b;let c=null;for(const x of $('strip').children){const on=!!b&&x.dataset.id===id;x.classList.toggle('on',on);if(on)c=x}
+  if(!b)return;$('peek').innerHTML=`<span><b${b.t.length>165?' class="long xl"':b.t.length>105?' class="long"':''}>${esc(b.t)}</b><small>${esc(who(b))}, ${b.thesis?year(b):esc(b.y)}</small></span><i>Open</i>`;$('help').hidden=true;
+  if(scroll&&c){swiping=false;$('strip').scrollTo({left:c.offsetLeft-($('strip').clientWidth-c.offsetWidth)/2,behavior:calm?'auto':'smooth'})}}
+$('peek').onclick=()=>peeked&&openBook(peeked);
+/* swiping the cards slides out each matching book on the shelf */
+for(const n of ['touchstart','wheel'])$('strip').addEventListener(n,()=>swiping=true,{passive:true});
+$('strip').addEventListener('scroll',()=>{if(!swiping)return;const s=$('strip'),x=s.scrollLeft+s.clientWidth*s.scrollLeft/Math.max(1,s.scrollWidth-s.clientWidth),c=[...s.children].find(c=>c.offsetLeft+c.offsetWidth+4>x);if(c&&c.dataset.id&&c.dataset.id!==peeked)peek(c.dataset.id)},{passive:true});
+$('strip').onclick=e=>{const b=e.target.closest('button');if(!b)return;if('browse' in b.dataset)browse('theses');else openBook(b.dataset.id)};
+/* open the catalogue from the hall; Back returns to the same shelf */
+let fromHall=0;
+function toList(){if(B.classList.contains('walking')){fromHall=Date.now();history.pushState({list:fromHall},'')}showList()}
+function browse(f){filter=f;$('q').value='';list();toList()}
+addEventListener('popstate',()=>{const s=history.state;if(hall&&fromHall&&B.classList.contains('list')&&s?.list!==fromHall&&!s?.book&&!byId.has(location.hash.slice(1))){fromHall=0;view('walking')}});
 $('bPrev').onclick=()=>hall.step(-1);$('bNext').onclick=()=>hall.step(1);$('bAll').onclick=()=>sheet(!B.classList.contains('sheet'));
-$('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;sheet(false);if(b.dataset.p==='author'){filter='theses';list();showList();$('q').focus()}else if(b.dataset.p==='surprise'){play('bell');openBook(all[Math.random()*all.length|0].id)}else hall.go(b.dataset.p)};
-if(touch())$('help').textContent='Tap a shelf or the floor to walk there. Drag to look around.';
-const enter=()=>load().then(()=>{view('walking');hall.go('desk')},()=>{if(!B.classList.contains('intro'))showList()});
-$('enter').onclick=enter;$('bWalk').onclick=enter;$('toList').onclick=$('bList').onclick=showList;$('bCard').onclick=showCard;
+$('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;sheet(false);if(b.dataset.p==='author'){browse('theses');$('q').focus()}else if(b.dataset.p==='surprise'){play('bell');openBook(all[Math.random()*all.length|0].id)}else hall.go(b.dataset.p)};
+if(touch())$('help').textContent='Tap a shelf to walk there. Tap a book for its title, or hold and slide along the shelf.';
+let been=false;
+const enter=()=>load().then(()=>{view('walking');if(!been)hall.go('desk');been=true},()=>{if(!B.classList.contains('intro'))showList()});
+$('enter').onclick=enter;$('bWalk').onclick=()=>hall&&fromHall?history.back():enter();$('toList').onclick=$('bList').onclick=toList;$('bCard').onclick=showCard;
 $('bSound').onclick=()=>{sound=!sound;$('bSound').textContent=sound?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',sound)};
 document.querySelector('.skip').onclick=e=>{e.preventDefault();showList()};
 const route=()=>{const id=location.hash.slice(1);if(byId.has(id)){if(B.classList.contains('intro'))view('list');openBook(id,true)}else if(id==='catalogue')showList()};
