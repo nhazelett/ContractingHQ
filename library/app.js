@@ -31,18 +31,20 @@ function showCard(){
 /* reader */
 const laurel='<svg viewBox="0 0 80 60" fill="none" stroke="#8e2430" stroke-width="2" aria-hidden="true"><path d="M40 56C18 52 8 34 14 10M40 56c22-4 32-22 26-46"/>'+[0,1,2,3,4].map(i=>{const y=16+i*8,x=13+i*i*.9;return `<path fill="#8e2430" stroke="none" d="M${x} ${y}q-12-2-12-11q10 1 12 11M${80-x} ${y}q12-2 12-11q-10 1-12 11"/>`}).join('')+'</svg>';
 function related(b){const w=new Set(b.t.toLowerCase().match(/[a-z]{5,}/g));const s=x=>[...new Set(x.t.toLowerCase().match(/[a-z]{5,}/g))].filter(k=>w.has(k)).length+(x.topic===b.topic?1.5:0)+(x.thesis!==b.thesis?.4:0);return all.filter(x=>x!==b&&x.t!==b.t).map(x=>[s(x),x]).sort((p,q)=>q[0]-p[0]).slice(0,3).map(x=>x[1])}
+let absP=null;const abstracts=()=>absP=absP||fetch('library/abstracts.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{absP=null;throw e});
 const cite=b=>`${b.a.join(', ')}. (${year(b)}). ${b.t}. Naval Postgraduate School, NPS Graduate Student Theses & Reports. ${b.url}`;
 function render(b){
   const tp=topic(b.topic),on=card.some(c=>c.id===b.id),long=b.t.length>60?' class="long"':'';
   const left=b.thesis?`<div class="plate">${laurel}<p class="small">Written by</p><p class="names">${b.a.map(esc).join('<br>')}</p><h2 id="rT"${long}>${esc(b.t)}</h2><p class="small">Naval Postgraduate School, ${when(b.d)}</p></div>`
    :`<h2 id="rT"${long}>${esc(b.t)}</h2>${b.s?`<p>${esc(b.s)}</p>`:''}<p class="who">${esc(b.a)}</p><p class="small">${esc(b.y)}</p>`;
-  const facts=b.thesis?`<h3>On the shelf</h3><p>Graduate Wing, filed under ${esc(tp.name)}. The abstract and full text are on the NPS record.</p>`
+  const facts=b.thesis?`<h3>On the shelf</h3><p>Graduate Wing, filed under ${esc(tp.name)}.</p><h3>Abstract</h3><p id="abs" class="abs">Loading…</p>`
    :`<h3>What it covers</h3><p>${esc(b.about)}</p><h3>Reach for it when</h3><p>${esc(b.use)}</p><h3>Currency</h3><p>${b.access==='borrow'?'Commercial book. Check for the newest edition when you borrow it.':b.status==='current'?'Posted by its publisher as the working version when we shelved it in December 2026.':'Written before the FAR overhaul. The thinking holds up better than the citations, so check the cites against the current text.'}</p>`;
   $('spread').innerHTML=`<div class="spread" style="--c:${tp.hue}"><div class="pg">${left}</div><div class="pg">${facts}
    <div class="row"><a class="btn main" href="${esc(b.url)}" target="_blank" rel="noopener">${b.thesis?'Read it at NPS':b.access==='borrow'?'Find a copy to borrow':'Read it free'}</a><button data-stamp>${on?'Remove from my card':'Stamp my card'}</button></div>
-   ${b.thesis?`<div class="row"><button data-copy="link">Copy link to this thesis</button><button data-copy="cite">Copy citation</button></div><p class="small">Is this yours? <a href="https://kthq.org/contact.html" target="_blank" rel="noopener">Tell us</a> if anything on this page should change.</p>`:''}
+   ${b.retitled?'<p class="small">NPS lists this paper under a different title. The title here is from the paper itself.</p>':''}${b.thesis?`<div class="row"><button data-copy="link">Copy link to this thesis</button><button data-copy="cite">Copy citation</button></div><p class="small">Is this yours? <a href="https://kthq.org/contact.html" target="_blank" rel="noopener">Tell us</a> if anything on this page should change.</p>`:''}
    <h3>Shelved nearby</h3><ul class="more">${related(b).map(r=>`<li><button data-open="${r.id}">${esc(r.t)}</button></li>`).join('')}</ul>
    <button class="shut" data-shut>Put it back</button></div></div>`;
+  if(b.thesis)abstracts().then(x=>{if(current===b)$('abs').textContent=x[b.n]||'No abstract here. Open the full text at NPS.'},()=>{if(current===b)$('abs').textContent='The abstract did not load. It is on the NPS record.'});
   if(!$('reader').open)$('reader').showModal();$('reader').scrollTop=0;
 }
 async function openBook(id,fromHash){
@@ -88,13 +90,13 @@ function load(){return loading=loading||(async()=>{
   await Promise.all(['40px "Libre Caslon Display"','600 20px "Libre Franklin"'].map(f=>document.fonts.load(f))).catch(()=>{});
   await new Promise(r=>setTimeout(r,30));
   hall=window.Hall($('hall'),{L,all,topic,who,calm,play,tip:$('tip'),
-    onBook:id=>openBook(id),onPlace:p=>{$('where').innerHTML=`${esc(p.name)}${p.line?`<small>${esc(p.line)}</small>`:''}`;for(const b of $('places').children)b.setAttribute('aria-current',b.dataset.p===p.id)},
+    onBook:id=>openBook(id),onPlace:p=>{$('where').innerHTML=`${esc(p.name)}${p.line?`<small>${esc(p.line)}</small>`:''}`;const w=p.wing||p.id==='wing';for(const b of $('places').children){b.setAttribute('aria-current',b.dataset.p===p.id);if('wing' in b.dataset)b.hidden=!w;else if('shelf' in b.dataset)b.hidden=!!w}},
     onThing:k=>{if(k==='bell'){play('bell');setTimeout(()=>openBook(all[Math.random()*all.length|0].id),500)}if(k==='cards')showList();if(k==='ollie')play('bubble')}});
   window.kthqHall=hall;
-  $('places').innerHTML=hall.places.map(p=>`<button type="button" data-p="${p.id}">${esc(p.name)}</button>`).join('')+'<button type="button" data-p="surprise">Surprise me</button>';
+  $('places').innerHTML=hall.places.map(p=>`<button type="button" data-p="${p.id}"${p.wing?' data-wing hidden':L.topics.some(t=>t.id===p.id)?' data-shelf':''}>${esc(p.name)}</button>`).join('')+'<button type="button" data-p="author" data-wing hidden>Find an author</button><button type="button" data-p="surprise">Surprise me</button>';
   B.classList.add('has3d');$('loadNote').textContent='';
 })().catch(e=>{console.error(e);loading=null;$('loadNote').textContent='The 3D hall will not run in this browser. The catalogue has every book.';throw e})}
-$('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p==='surprise'){play('bell');openBook(all[Math.random()*all.length|0].id)}else hall.go(b.dataset.p)};
+$('places').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.p==='author'){filter='theses';list();showList();$('q').focus()}else if(b.dataset.p==='surprise'){play('bell');openBook(all[Math.random()*all.length|0].id)}else hall.go(b.dataset.p)};
 const enter=()=>load().then(()=>{view('walking');hall.go('desk')},()=>{if(!B.classList.contains('intro'))showList()});
 $('enter').onclick=enter;$('bWalk').onclick=enter;$('toList').onclick=$('bList').onclick=showList;$('bCard').onclick=showCard;
 $('bSound').onclick=()=>{sound=!sound;$('bSound').textContent=sound?'Sound on':'Sound off';$('bSound').setAttribute('aria-pressed',sound)};
