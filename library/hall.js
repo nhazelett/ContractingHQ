@@ -1,7 +1,7 @@
 /* The 3D hall. Everything is built from code: no model files, no image files.
    Units are metres. The hall runs from z=5 (door) to z=-18, then opens into the Graduate Wing to z=-28. */
 window.Hall=function(canvas,env){
-const T=window.THREE,{L,all,topic,who,calm}=env,W=4.4,WW=7,END=-28,JOIN=-17.8;
+const T=window.THREE,{L,all,topic,who,calm}=env,W=4.4,WW=7,END=-28,JOIN=-17.8,small=env.touch(),Q=small?.6:1;
 const R=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.15;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const S=new T.Scene();S.background=new T.Color('#0a1512');S.fog=new T.Fog('#10201b',16,52);
@@ -9,7 +9,7 @@ const cam=new T.PerspectiveCamera(58,1,.05,90);cam.rotation.order='YXZ';S.add(ca
 let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647, pick=a=>a[rnd()*a.length|0], ease=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
 
 /* ---------- painted textures ---------- */
-function paint(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return t}
+function paint(w,h,fn,rx,ry){const c=document.createElement('canvas');c.width=Math.round(w*Q);c.height=Math.round(h*Q);const g=c.getContext('2d');g.scale(Q,Q);fn(g,w,h);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=small?4:8;if(rx){t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry)}return t}
 const woodT=paint(512,512,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<420;i++){const x=rnd()*w;g.strokeStyle=`rgba(${60+rnd()*50|0},30,10,${.05+rnd()*.13})`;g.lineWidth=.5+rnd()*2.4;g.beginPath();g.moveTo(x,0);g.bezierCurveTo(x+rnd()*22-11,h*.3,x+rnd()*22-11,h*.7,x,h);g.stroke()}},1,1);
 const floorT=paint(1024,1024,(g,w)=>{g.fillStyle='#2b1a0f';g.fillRect(0,0,w,w);const s=128,l=512;/* herringbone */
   for(let i=-10;i<18;i++)for(let j=-6;j<12;j++)for(const v of[0,1]){g.save();g.translate(i*s+j*l/2*0+ (j%2)*0,0);g.translate(0,0);const x=i*s,y=i*s+j*l*2;g.translate(v?x+s:x-0,v?y:y);g.fillStyle=`hsl(${22+rnd()*8},${38+rnd()*12}%,${17+rnd()*9}%)`;const a=v?[0,0,l,s]:[0,0,s,l];g.fillRect(a[0]+2,a[1]+2,a[2]-4,a[3]-4);g.globalAlpha=.13;g.fillStyle='#000';for(let k=0;k<7;k++)v?g.fillRect(4,rnd()*s,l-8,1.5):g.fillRect(rnd()*s,4,1.5,l-8);g.restore()}},1,1);
@@ -69,7 +69,7 @@ function chandelier(z,y,r,power){ring(r,.03,0,y,z,brassM,Math.PI/2);ring(r*.5,.0
 chandelier(1.8,4.1,.62,30);chandelier(-4.75,4.1,.62,38);chandelier(-10.9,4.1,.62,38);chandelier(-22.4,5.1,1.15,75);
 for(const z of PZ)for(const s of[-1,1]){const x=s*(W-.34);bulbs.push([x,2.75,z]);brass.box(I,s*(W-.25),2.6,z,.2,.03,.03);brass.box(I,x,2.65,z,.05,.12,.05);glow(x,2.75,z,.95)}
 const bm=new T.InstancedMesh(new T.SphereGeometry(.055,12,10),bulbM,bulbs.length);bulbs.forEach((b,i)=>bm.setMatrixAt(i,new T.Matrix4().setPosition(...b)));S.add(bm);
-const moon=new T.DirectionalLight('#a9cfff',2.6);moon.position.set(1.5,18,-46);moon.target.position.set(0,0,-20.5);moon.castShadow=true;moon.shadow.mapSize.set(2048,2048);Object.assign(moon.shadow.camera,{left:-10,right:10,top:12,bottom:-12,near:4,far:60});moon.shadow.bias=-.0008;moon.shadow.normalBias=.03;S.add(moon,moon.target);
+const moon=new T.DirectionalLight('#a9cfff',2.6);moon.position.set(1.5,18,-46);moon.target.position.set(0,0,-20.5);moon.castShadow=true;moon.shadow.mapSize.setScalar(small?1024:2048);Object.assign(moon.shadow.camera,{left:-10,right:10,top:12,bottom:-12,near:4,far:60});moon.shadow.bias=-.0008;moon.shadow.normalBias=.03;S.add(moon,moon.target);
 /* shaft of moonlight */
 {const g=new T.CylinderGeometry(WR*.93,WR*1.05,1,40,1,true),p=g.attributes.position,d=new T.Vector3(-1.5,-18,25.5).normalize(),len=WY/-d.y;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getZ(i),k=p.getY(i)>0?0:1;p.setXYZ(i,x+d.x*len*k,WY+y+d.y*len*k,END+.05+d.z*len*k)}
 const t=paint(4,128,(c,w,h)=>{const q=c.createLinearGradient(0,0,0,h);q.addColorStop(0,'#7fa8c8');q.addColorStop(1,'#000');c.fillStyle=q;c.fillRect(0,0,w,h)});const m=new T.Mesh(g,new T.MeshBasicMaterial({map:t,blending:T.AdditiveBlending,transparent:true,opacity:.17,depthWrite:false,side:T.DoubleSide,fog:false}));S.add(m)}
@@ -109,15 +109,16 @@ function bay(M,rows,sign,ledge){const h=4.0,w=BW,d=.46;
   for(const r of rows)if(!r.live)shelfFill(M,-w/2+.12,w/2-.12,r.y,r.h);
   if(sign){const t=paint(1024,112,(g,W2,H)=>{g.fillStyle='#17392f';g.fillRect(0,0,W2,H);g.strokeStyle='#e5c273';g.lineWidth=4;g.strokeRect(7,7,W2-14,H-14);g.fillStyle='#f6e6bd';g.textAlign='center';g.textBaseline='middle';g.font='70px "Libre Caslon Display",Georgia,serif';g.fillText(sign,W2/2,H/2+4)});const m=new T.Mesh(new T.PlaneGeometry(2.6,.285),std({map:t,roughness:.6,emissive:'#fff',emissiveMap:t,emissiveIntensity:.45}));m.applyMatrix4(new T.Matrix4().multiplyMatrices(M,new T.Matrix4().makeTranslation(0,h-.17,d+.075)));S.add(m)}}
 function add(b,M,x,y,z,w,h,d,face){const g=new T.BoxGeometry(w,h,d),tex=face?cover(b):spine(b,w,h);if(!face){/* one texture per thesis: spine on the left, cloth and paper swatches on the right, so each book is one draw call */const u=g.attributes.uv,pw=Math.round(w*1400),W1=pw+16;for(let i=0;i<24;i++){const f=i>>2;if(f===4)u.setX(i,u.getX(i)*pw/W1);else u.setXY(i,(pw+8)/W1,f===2||f===3?.2:.8)}g.clearGroups()}const side=std({color:b.thesis?'#1d2f4d':topic(b.topic).hue,roughness:.7}),mm=face?[paperM,side,paperM,paperM,std({map:tex,roughness:.6,emissive:'#fff',emissiveMap:tex,emissiveIntensity:.28}),side]:std({map:tex,roughness:.65,emissive:'#fff',emissiveMap:tex,emissiveIntensity:.18});const m=new T.Mesh(g,mm);const base=new T.Matrix4().multiplyMatrices(M,new T.Matrix4().makeTranslation(x,y+h/2,z));if(face)base.multiply(new T.Matrix4().makeRotationX(-.1));base.decompose(m.position,m.quaternion,m.scale);m.receiveShadow=true;m.userData={b,home:m.position.clone(),out:new T.Vector3(0,0,1).applyQuaternion(m.quaternion),k:0,want:0,face};S.add(m);live.push(m);byId.set(b.id,m)}
+const bays=[],bayHit=(M,id)=>{const m=new T.Mesh(new T.BoxGeometry(BW,4,.6),new T.MeshBasicMaterial({visible:false}));m.applyMatrix4(new T.Matrix4().multiplyMatrices(M,new T.Matrix4().makeTranslation(0,2,.3)));m.userData={bay:id};S.add(m);m.updateMatrixWorld();bays.push(m)};
 const at=(x,z,ry)=>new T.Matrix4().makeRotationY(ry).setPosition(x,0,z), stops=[];
 L.topics.forEach((t,i)=>{const s=i%2?1:-1,z=BZ[i>>1],M=at(s*W,z,-s*Math.PI/2);
   bay(M,[{y:.735,h:.36},{y:1.13,h:.74,live:1},{y:1.9,h:.4},{y:2.34,h:.4},{y:2.78,h:.4},{y:3.22,h:.4}],t.name);
   const bs=L.books.filter(b=>b.topic===t.id),gap=(BW-.3)/bs.length;bs.forEach((b,j)=>add(b,M,(j-(bs.length-1)/2)*Math.min(gap,.68),1.135,.3,.47,.646,.06,true));
-  stops.push({id:t.id,name:t.name,line:t.line,p:[s*(W-2.65),1.58,z],yaw:-s*Math.PI/2,pitch:-.17,ladder:[s,z]})});
+  bayHit(M,t.id);stops.push({id:t.id,name:t.name,line:t.line,p:[s*(W-2.65),1.58,z],yaw:-s*Math.PI/2,pitch:-.17,ladder:[s,z],bay:M,eye:1.45,books:bs})});
 /* Graduate Wing: newest theses nearest the middle, two rows a bay */
 const wingBays=[at(0,END,0),at(-4.35,END,0),at(4.35,END,0),at(-WW,-24.6,Math.PI/2),at(WW,-24.6,-Math.PI/2),at(-WW,-20.4,Math.PI/2),at(WW,-20.4,-Math.PI/2)];
 const th=[...L.theses].sort((a,b)=>b.d<a.d?-1:1),full=(BW-.3),lw=Math.max(.07,Math.min(.165,full*3*3/th.length)),per=Math.min(Math.ceil(th.length/(lw<.16?14:6)),Math.floor(full/lw));
-const wingStops=[];wingBays.forEach((M,i)=>{const mine=[0,1].map(r=>th.slice((i*2+r)*per,(i*2+r+1)*per)),yrs=mine.flat().map(b=>+b.d.slice(0,4)),span=yrs.length?(Math.max(...yrs)===Math.min(...yrs)?`${yrs[0]}`:`${Math.min(...yrs)}–${Math.max(...yrs)}`):'',sign=span?`Theses ${span}`:'Reserved for more theses';if(span){const v=new T.Vector3(0,1.58,2.15).applyMatrix4(M),e=M.elements;wingStops.push({id:'wing'+i,wing:1,name:span,line:'Theses in this bay, newest first',p:v.toArray(),yaw:Math.atan2(e[8],e[10]),pitch:-.08})}
+const wingStops=[];wingBays.forEach((M,i)=>{const mine=[0,1].map(r=>th.slice((i*2+r)*per,(i*2+r+1)*per)),yrs=mine.flat().map(b=>+b.d.slice(0,4)),span=yrs.length?(Math.max(...yrs)===Math.min(...yrs)?`${yrs[0]}`:`${Math.min(...yrs)}–${Math.max(...yrs)}`):'',sign=span?`Theses ${span}`:'Reserved for more theses';if(span){const v=new T.Vector3(0,1.58,2.15).applyMatrix4(M),e=M.elements;bayHit(M,'wing'+i);wingStops.push({id:'wing'+i,wing:1,name:span,line:'Theses in this bay, newest first',p:v.toArray(),yaw:Math.atan2(e[8],e[10]),pitch:-.08,bay:M,eye:1.62,books:mine.flat()})}
   bay(M,[{y:.735,h:.38},{y:1.17,h:.46,live:mine[0].length},{y:1.67,h:.46,live:mine[1].length},{y:2.17,h:.44},{y:2.65,h:.44},{y:3.13,h:.46}],sign);
   mine.forEach((bs,r)=>{if(!bs.length)return;const y=r?1.675:1.175,w=bs.length*(lw+.006);bs.forEach((b,j)=>add(b,M,-w/2+(j+.5)*(lw+.006),y,.3,lw,.4,.24,false));shelfFill(M,-BW/2+.12,-w/2-.01,y,.44);shelfFill(M,w/2+.01,BW/2-.12,y,.44)})});
 
@@ -156,7 +157,9 @@ R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true;
 const places=[{id:'desk',name:'Front desk',line:'Ring the bell for a recommendation, or say hello to Ollie',p:[.35,1.62,3.3],yaw:.32,pitch:-.06},...stops,{id:'wing',name:'Graduate Wing',line:`${L.theses.length} theses, each credited to the people who wrote it`,p:[0,1.75,-18.6],yaw:0,pitch:.13},...wingStops];
 let yaw=0,pitch=.02,tween=null,on=true,intro=true,hero=null,busy=false,here='';cam.position.set(0,1.75,4.4);
 const angle=(a,b)=>a+((b-a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
-function fly(p,ms){intro=false;here=p.id;env.onPlace(p);if(p.ladder){const[s,z]=p.ladder;if(s!==ladder.s){ladder.s=s;ladder.z=z+3.5}ladder.to=z+BW/2-.15}
+/* On an upright phone, stand far enough back to see the whole shelf. */
+function pose(p){if(!p.bay||cam.aspect>=1)return p;const d=Math.min(5,1.5/(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+.35);return{...p,p:new T.Vector3(0,1.58,d).applyMatrix4(p.bay).toArray(),pitch:Math.atan2(p.eye-1.58,d)}}
+function fly(q,ms){const p=pose(q);intro=false;here=p.id;env.onPlace(p);if(p.ladder){const[s,z]=p.ladder;if(s!==ladder.s){ladder.s=s;ladder.z=z+3.5}ladder.to=z+BW/2-.15}
   const from=cam.position.clone(),to=new T.Vector3(...p.p),d=from.distanceTo(to),y0=yaw,y1=angle(yaw,p.yaw),p0=pitch,mid=from.clone().lerp(to,.5);if(d>4&&Math.abs(to.z-from.z)>3)mid.x*=.15;
   return new Promise(ok=>{if(tween)tween.ok();if(calm){cam.position.copy(to);yaw=p.yaw;pitch=p.pitch;tween=null;return ok()}tween={t:0,d:ms||Math.min(3,.9+d*.13),ok,f:t=>{const e=ease(t);cam.position.copy(from).multiplyScalar((1-e)**2).addScaledVector(mid,2*e*(1-e)).addScaledVector(to,e*e);yaw=y0+(y1-y0)*e;pitch=p0+(p.pitch-p0)*e}}})}
 const go=id=>{const p=places.find(x=>x.id===id);if(p)return fly(p)};
@@ -165,9 +168,9 @@ function bounds(v){const wing=v.z<JOIN-.4;v.x=Math.max(-(wing?6:3.4),Math.min(wi
 /* ---------- pulling a book ---------- */
 const run=(ms,f)=>new Promise(ok=>{if(calm){f(1);return ok()}anims.push({t:0,d:ms/1000,f,ok})}),anims=[];
 async function pull(id){const m=byId.get(id);if(!m||busy)return;busy=true;if(hero)await putBack();const b=m.userData.b;const ws=m.userData.home,out=m.userData.out,dist=cam.position.distanceTo(ws);
-  if(dist>4.2||m.userData.out.clone().dot(cam.position.clone().sub(ws))<.4){const st=ws.clone().addScaledVector(out,2.3);st.y=1.6;bounds(st);await fly({id:b.thesis?'wing':b.topic,name:b.thesis?'Graduate Wing':topic(b.topic).name,line:b.thesis?'':topic(b.topic).line,p:st.toArray(),yaw:Math.atan2(out.x,out.z),pitch:Math.atan2(ws.y-1.6,2.3)})}
+  if(dist>(cam.aspect<1?6:4.2)||m.userData.out.clone().dot(cam.position.clone().sub(ws))<.4){const st=ws.clone().addScaledVector(out,2.3);st.y=1.6;bounds(st);await fly({id:b.thesis?'wing':b.topic,name:b.thesis?'Graduate Wing':topic(b.topic).name,line:b.thesis?'':topic(b.topic).line,p:st.toArray(),yaw:Math.atan2(out.x,out.z),pitch:Math.atan2(ws.y-1.6,2.3)})}
   const cw=.47,ch=.646,g=new T.Group(),hue=b.thesis?'#1d2f4d':topic(b.topic).hue,cl=std({color:hue,roughness:.7});const back=new T.Mesh(new T.BoxGeometry(cw,ch,.012),cl);back.position.z=-.03;const pg=new T.Mesh(new T.BoxGeometry(cw-.02,ch-.03,.046),paperM);const hinge=new T.Group();hinge.position.set(-cw/2,0,.03);const face=new T.Mesh(new T.BoxGeometry(cw,ch,.01),[cl,cl,cl,cl,std({map:m.userData.face?m.material[4].map:cover(b),roughness:.6}),paperM]);face.position.x=cw/2;hinge.add(face);const lt=new T.PointLight('#ffe2b8',1.1,2.5,1.6);lt.position.set(.1,.35,.75);g.add(back,pg,hinge,lt);S.add(g);m.visible=false;
-  const p0=m.position.clone(),q0=m.quaternion.clone();if(!m.userData.face)q0.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),1.5));cam.updateMatrixWorld();const p1=new T.Vector3(.12,-.02,-.98).applyMatrix4(cam.matrixWorld),q1=cam.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(-.08,-.12,0)));const mid=p0.clone().addScaledVector(out,.7);
+  const p0=m.position.clone(),q0=m.quaternion.clone();if(!m.userData.face)q0.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),1.5));cam.updateMatrixWorld();const p1=new T.Vector3(...(cam.aspect<1?[.06,0,-1.15]:[.12,-.02,-.98])).applyMatrix4(cam.matrixWorld),q1=cam.quaternion.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(-.08,-.12,0)));const mid=p0.clone().addScaledVector(out,.7);
   hero={m,g,hinge,p0,q0,p1,q1,mid};const move=e=>{g.position.copy(p0).multiplyScalar((1-e)**2).addScaledVector(mid,2*e*(1-e)).addScaledVector(p1,e*e);g.quaternion.slerpQuaternions(q0,q1,e)};hero.move=move;move(0);
   await run(850,t=>move(ease(t)));await run(560,t=>{hinge.rotation.y=-2.5*ease(t)});busy=false}
 async function putBack(){const h=hero;if(!h)return;hero=null;await run(260,t=>{h.hinge.rotation.y=-2.5*(1-t)});await run(600,t=>h.move(1-ease(t)));S.remove(h.g);h.g.traverse(o=>o.geometry&&o.geometry.dispose());h.m.visible=true}
@@ -175,23 +178,43 @@ async function putBack(){const h=hero;if(!h)return;hero=null;await run(260,t=>{h
 /* ---------- input ---------- */
 const ray=new T.Raycaster(),mouse=new T.Vector2(),keys={};let hover=null,drag=null,vel=0,mx=0,my=0,moved=true;
 function look(){ray.setFromCamera(mouse,cam);ray.far=9;const h=ray.intersectObjects([...live.filter(m=>m.visible),...things],false)[0];return h&&h.object}
-canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,d:0};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
-canvas.addEventListener('pointermove',e=>{mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);mx=e.clientX;my=e.clientY;moved=true;if(drag&&!intro){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.d+=Math.abs(dx)+Math.abs(dy);if(drag.d>6&&!busy){if(tween){tween.ok();tween=null}yaw+=dx*.0035;pitch=Math.max(-1.1,Math.min(1.2,pitch+dy*.003));canvas.classList.add('drag')}drag.x=e.clientX;drag.y=e.clientY}});
-canvas.addEventListener('pointerup',e=>{const d=drag;drag=null;canvas.classList.remove('drag');if(!d||d.d>6||busy||intro)return;mouse.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);const o=look();if(!o)return;if(o.userData.b)env.onBook(o.userData.b.id);else{env.onThing(o.userData.k);if(o.userData.k==='ollie')olSpin=1}});
-canvas.addEventListener('pointercancel',()=>drag=null);canvas.addEventListener('pointerleave',()=>{mouse.set(9,9);moved=true});
+/* one finger looks, two fingers walk, a tap goes somewhere */
+const fingers=new Map();let pinch=0;const spread=()=>{const[a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+const aim=e=>mouse.set(e.clientX/canvas.clientWidth*2-1,1-e.clientY/canvas.clientHeight*2),halt=()=>{if(tween){tween.ok();tween=null}};
+canvas.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){pinch=spread();drag=null}else if(fingers.size===1)drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,far:false};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){aim(e);mx=e.clientX;my=e.clientY;moved=true}const f=fingers.get(e.pointerId);if(f){f.x=e.clientX;f.y=e.clientY}if(intro||busy)return;
+  if(fingers.size===2){const d=spread();halt();vel+=(d-pinch)*.05;pinch=d;return}
+  if(!drag)return;if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>(e.pointerType==='mouse'?6:14))drag.far=true;if(drag.far){halt();const k=e.pointerType==='mouse'?1:1.5;yaw+=(e.clientX-drag.x)*.0035*k;pitch=Math.max(-1.1,Math.min(1.2,pitch+(e.clientY-drag.y)*.003*k));canvas.classList.add('drag');env.onMove()}drag.x=e.clientX;drag.y=e.clientY});
+const lift=e=>{fingers.delete(e.pointerId);canvas.classList.remove('drag')};
+canvas.addEventListener('pointerup',e=>{const d=drag;lift(e);drag=null;if(!d||d.far||busy||intro)return;aim(e);const finger=e.pointerType!=='mouse',o=look();
+  if(!finger)moved=true;
+  if(o&&!o.userData.b){env.onThing(o.userData.k);if(o.userData.k==='ollie')olSpin=1}
+  else if(o&&!(finger&&o.position.distanceTo(cam.position)>5.4))env.onBook(o.userData.b.id);
+  else walkTo();
+  if(finger)mouse.set(9,9)});
+canvas.addEventListener('pointercancel',e=>{lift(e);drag=null});
+const spot=new T.Mesh(new T.RingGeometry(.16,.21,40),new T.MeshBasicMaterial({color:'#ffe2a6',transparent:true,opacity:0,depthWrite:false}));spot.rotation.x=-Math.PI/2;spot.position.y=.035;S.add(spot);
+function walkTo(){ray.setFromCamera(mouse,cam);ray.far=40;const h=ray.intersectObjects(bays,false)[0],o=ray.ray.origin,v=ray.ray.direction,k=v.y<-.02?-o.y/v.y:1e9;
+  if(h&&h.distance<k+.3)return go(h.object.userData.bay);if(k>30)return;
+  const g=new T.Vector3(o.x+v.x*k,0,o.z+v.z*k);bounds(g);spot.position.x=g.x;spot.position.z=g.z;spot.material.opacity=.9;const w=g.z<JOIN-.4;fly({id:w?'wing':'hall',name:w?'Graduate Wing':'The hall',line:w?`${L.theses.length} theses, by year`:'Tap a shelf to walk up to it',p:[g.x,1.62,g.z],yaw,pitch:pitch*.4})}
+/* the frame loop stops behind the catalogue, so clear the floating label by hand */
+function unhover(){if(hover?.userData.b)hover.userData.want=0;hover=null;mouse.set(9,9);moved=true;env.tip.style.opacity=0;canvas.classList.remove('hot')}
+canvas.addEventListener('pointerleave',()=>{mouse.set(9,9);moved=true});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();on=false;unhover();env.onLost()});
 canvas.addEventListener('wheel',e=>{e.preventDefault();if(!busy&&!intro)vel-=Math.max(-120,Math.min(120,e.deltaY))*.02},{passive:false});
 const typing=()=>document.querySelector('dialog[open]')||/INPUT|TEXTAREA/.test(document.activeElement?.tagName||'');
 addEventListener('keydown',e=>{if(!on||intro||typing()||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toLowerCase();if(/^(arrow(up|down|left|right)|[wasd])$/.test(k)){keys[k]=1;e.preventDefault();if(tween){tween.ok();tween=null}}});addEventListener('keyup',e=>delete keys[e.key.toLowerCase()]);addEventListener('blur',()=>{for(const k in keys)delete keys[k]});
 
 /* ---------- frame ---------- */
-let olSpin=0,last=performance.now(),ratio=Math.min(devicePixelRatio||1,1.75),slow=0,frames=0,time=0;
-function size(){R.setPixelRatio(ratio);R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?74:58;cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+let olSpin=0,last=performance.now(),ratio=Math.min(devicePixelRatio||1,small?1.6:1.75),slow=0,frames=0,time=0;
+let inset=0;function size(){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;R.setPixelRatio(ratio);R.setSize(w,h,false);cam.aspect=w/h;cam.fov=cam.aspect<1?74:58;if(inset)cam.setViewOffset(w,h,0,inset,w,h);else cam.clearViewOffset();cam.updateProjectionMatrix()}
+let shape=0;addEventListener('resize',()=>{size();const t=cam.aspect<1,p=places.find(x=>x.id===here);if(shape!==t&&p&&p.bay&&!hero&&!intro)fly(p,.4);shape=t});size();shape=cam.aspect<1;
 function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;if(!on||document.hidden)return;time+=dt;
   frames++;if(raw>.04&&raw<1)slow++;if(frames===90){if(slow>45&&ratio>.7){ratio=Math.max(.7,ratio*.75);size()}frames=slow=0}
   if(intro&&!calm)cam.position.set(Math.sin(time*.12)*.35,1.75+Math.sin(time*.2)*.05,4.3-Math.min(2.2,time*.09));
   if(tween){tween.t=Math.min(1,tween.t+dt/tween.d);tween.f(tween.t);if(tween.t===1){const k=tween.ok;tween=null;k()}}
   else if(!busy&&!intro&&!hero){const f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),tr=(keys.arrowleft?1:0)-(keys.arrowright?1:0),sd=(keys.d?1:0)-(keys.a?1:0);yaw+=tr*dt*1.5;vel+=f*dt*16;vel*=Math.exp(-dt*5);if(Math.abs(vel)>.01||sd){cam.position.x+=(-Math.sin(yaw)*vel+Math.cos(yaw)*sd*2.4)*dt;cam.position.z+=(-Math.cos(yaw)*vel-Math.sin(yaw)*sd*2.4)*dt;bounds(cam.position);moved=true;
-    const z=cam.position.z,near=z<JOIN-1?places.find(p=>p.id==='wing'):z>0?places[0]:null;if(near&&near.id!==here&&!(near.id==='wing'&&here.startsWith('wing'))){here=near.id;env.onPlace(near)}else if(!near&&here!=='hall'&&Math.abs(cam.position.x)<1.2){here='hall';env.onPlace({id:'hall',name:'The hall',line:'Eight shelves, one for each part of the job'})}}}
+    const z=cam.position.z,near=z<JOIN-1?places.find(p=>p.id==='wing'):z>0?places[0]:null;if(near&&near.id!==here&&!(near.id==='wing'&&here.startsWith('wing'))){here=near.id;env.onPlace(near)}else if(!near&&here!=='hall'&&Math.abs(cam.position.x)<1.2){here='hall';env.onPlace({id:'hall',name:'The hall',line:'Eight shelves. Pick one to walk up to it'})}}}
   cam.rotation.set(pitch,yaw,0);cam.updateMatrixWorld();
   for(const a of [...anims]){a.t=Math.min(1,a.t+dt/a.d);a.f(a.t);if(a.t===1){anims.splice(anims.indexOf(a),1);a.ok()}}
   if(moved&&!drag&&!busy&&!hero&&!intro){moved=false;const o=look();if(o!==hover){if(hover?.userData.b)hover.userData.want=0;hover=o||null;if(o?.userData.b)o.userData.want=1;canvas.classList.toggle('hot',!!o)}if(o){const u=o.userData,l=u.b?[u.b.t,who(u.b)+(u.b.thesis?`, ${u.b.d.slice(0,4)}`:'')]:u.label;env.tip.replaceChildren(Object.assign(document.createElement('b'),{textContent:l[0]}),l[1])}}
@@ -200,7 +223,8 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;if(!
   ladder.z+=(ladder.to-ladder.z)*Math.min(1,dt*2.2);tilt.position.set(ladder.s*W,0,ladder.z);tilt.rotation.y=-ladder.s*Math.PI/2;
   if(!calm){olSpin=Math.max(0,olSpin-dt*.8);const a=time*.55;ol.position.set(Math.sin(a)*.14,.24+Math.sin(time*1.3)*.05,Math.cos(a*2)*.05);ol.rotation.y=Math.PI*(.5-.5*Math.max(-1,Math.min(1,Math.cos(a)*5)))+Math.sin(time)*.15;ol.rotation.x=olSpin*Math.PI*4;tail.rotation.y=Math.sin(time*6)*.35;ball.rotation.y=time*.1;
     for(let i=0;i<dustN;i++){dp[i*3]+=Math.sin(time*.3+i)*.0009;dp[i*3+1]-=dt*.02;if(dp[i*3+1]<0)dp[i*3+1]=i<230?6:4}dust.attributes.position.needsUpdate=true}
+  if(spot.material.opacity>0)spot.material.opacity=Math.max(0,spot.material.opacity-dt*.55);
   R.render(S,cam)}
 R.setAnimationLoop(frame);
-return{places,go,pull,putBack,active(v){on=v;last=performance.now()},_:{cam,live,set:(x,y,z,a,b)=>{intro=false;if(tween)tween=null;cam.position.set(x,y,z);yaw=a;pitch=b},info:()=>R.info.render,run:()=>busy}};
+return{places,go,step(n){const i=places.findIndex(p=>p.id===here);const j=i<0?(cam.position.z<JOIN?places.findIndex(p=>p.id==='wing'):Math.max(1,places.findIndex(p=>p.ladder&&p.ladder[1]<cam.position.z+1))):(i+n+places.length)%places.length;return go(places[j].id)},inset(px){inset=Math.round(px);size()},pull,putBack,active(v){on=v;last=performance.now();if(!v)unhover()},_:{cam,live,set:(x,y,z,a,b)=>{intro=false;if(tween)tween=null;cam.position.set(x,y,z);yaw=a;pitch=b},info:()=>R.info.render,run:()=>busy}};
 };
