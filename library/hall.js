@@ -181,17 +181,21 @@ async function putBack(){const h=hero;if(!h)return;hero=null;await run(260,t=>{h
 const ray=new T.Raycaster(),mouse=new T.Vector2(),keys={};let hover=null,drag=null,vel=0,mx=0,my=0,moved=true;
 function look(){ray.setFromCamera(mouse,cam);ray.far=9;const h=ray.intersectObjects([...live.filter(m=>m.visible),...things],false)[0];return h&&h.object}
 /* one finger looks, two fingers walk, a tap goes somewhere */
-const fingers=new Map();let pinch=0;const spread=()=>{const[a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
+const fingers=new Map();let pinch=0,scrub=false,hold=0,peeked=null;
+function peek(id){const m=byId.get(id)||null;if(m===peeked)return;if(peeked)peeked.userData.want=0;peeked=m;if(m)m.userData.want=1.5}
+const near=o=>o&&o.userData.b&&o.position.distanceTo(cam.position)<=5.4,scrubTo=e=>{aim(e);const o=look();mouse.set(9,9);if(near(o)&&o!==peeked)env.onPeek(o.userData.b.id)};
+const spread=()=>{const[a,b]=[...fingers.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
 const aim=e=>mouse.set(e.clientX/canvas.clientWidth*2-1,1-e.clientY/canvas.clientHeight*2),halt=()=>{if(tween){tween.ok();tween=null}};
-canvas.addEventListener('pointerdown',e=>{fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){pinch=spread();drag=null}else if(fingers.size===1)drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,far:false};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointerdown',e=>{clearTimeout(hold);scrub=false;if(e.pointerType!=='mouse'&&env.touch()&&!fingers.size&&!busy&&!intro&&!tween){const at={clientX:e.clientX,clientY:e.clientY};hold=setTimeout(()=>{if(drag&&!drag.far&&fingers.size===1){aim(at);const o=look();mouse.set(9,9);if(near(o)){scrub=true;env.onPeek(o.userData.b.id)}}},280)}fingers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(fingers.size===2){pinch=spread();drag=null}else if(fingers.size===1)drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY,far:false};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){aim(e);mx=e.clientX;my=e.clientY;moved=true}const f=fingers.get(e.pointerId);if(f){f.x=e.clientX;f.y=e.clientY}if(intro||busy)return;
   if(fingers.size===2){const d=spread();halt();vel+=(d-pinch)*.05;pinch=d;return}
+  if(scrub)return scrubTo(e);
   if(!drag)return;if(Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0)>(e.pointerType==='mouse'?6:14))drag.far=true;if(drag.far){halt();const k=e.pointerType==='mouse'?1:1.5;yaw+=(e.clientX-drag.x)*.0035*k;pitch=Math.max(-1.1,Math.min(1.2,pitch+(e.clientY-drag.y)*.003*k));canvas.classList.add('drag');env.onMove()}drag.x=e.clientX;drag.y=e.clientY});
-const lift=e=>{fingers.delete(e.pointerId);canvas.classList.remove('drag')};
-canvas.addEventListener('pointerup',e=>{const d=drag;lift(e);drag=null;if(!d||d.far||busy||intro)return;aim(e);const finger=e.pointerType!=='mouse',o=look();
+const lift=e=>{clearTimeout(hold);fingers.delete(e.pointerId);canvas.classList.remove('drag')};
+canvas.addEventListener('pointerup',e=>{const d=drag;lift(e);drag=null;if(scrub){scrub=false;return}if(!d||d.far||busy||intro)return;aim(e);const finger=e.pointerType!=='mouse',o=look();
   if(!finger)moved=true;
   if(o&&!o.userData.b){env.onThing(o.userData.k);if(o.userData.k==='ollie')olSpin=1}
-  else if(o&&!(finger&&o.position.distanceTo(cam.position)>5.4))env.onBook(o.userData.b.id);
+  else if(o&&(!finger||near(o))){if(finger&&env.touch()&&o!==peeked)env.onPeek(o.userData.b.id);else env.onBook(o.userData.b.id)}
   else walkTo();
   if(finger)mouse.set(9,9)});
 canvas.addEventListener('pointercancel',e=>{lift(e);drag=null});
@@ -221,12 +225,12 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;if(!
   for(const a of [...anims]){a.t=Math.min(1,a.t+dt/a.d);a.f(a.t);if(a.t===1){anims.splice(anims.indexOf(a),1);a.ok()}}
   if(moved&&!drag&&!busy&&!hero&&!intro){moved=false;const o=look();if(o!==hover){if(hover?.userData.b)hover.userData.want=0;hover=o||null;if(o?.userData.b)o.userData.want=1;canvas.classList.toggle('hot',!!o)}if(o){const u=o.userData,l=u.b?[u.b.t,who(u.b)+(u.b.thesis?`, ${u.b.d.slice(0,4)}`:'')]:u.label;env.tip.replaceChildren(Object.assign(document.createElement('b'),{textContent:l[0]}),l[1])}}
   if(hover&&!busy&&!hero&&!tween){env.tip.style.opacity=1;env.tip.style.transform=`translate(${Math.min(mx+18,innerWidth-320)}px,${Math.max(70,my-20)}px)`;env.tip.style.left=env.tip.style.top=0}else env.tip.style.opacity=0;
-  for(const m of live){const u=m.userData;if(u.k!==u.want){u.k+=(u.want-u.k)*Math.min(1,dt*12);if(Math.abs(u.want-u.k)<.004)u.k=u.want;m.position.copy(u.home).addScaledVector(u.out,u.k*.1)}}
+  for(const m of live){const u=m.userData;if(u.k!==u.want){u.k+=(u.want-u.k)*Math.min(1,dt*12);if(Math.abs(u.want-u.k)<.004)u.k=u.want;m.position.copy(u.home).addScaledVector(u.out,u.k*.1);if(u.b.thesis){m.position.y+=Math.max(0,u.k-1)*.1;m.material.emissiveIntensity=.18+Math.max(0,u.k-1)*1.1}}}
   ladder.z+=(ladder.to-ladder.z)*Math.min(1,dt*2.2);tilt.position.set(ladder.s*W,0,ladder.z);tilt.rotation.y=-ladder.s*Math.PI/2;
   if(!calm){olSpin=Math.max(0,olSpin-dt*.8);const a=time*.55;ol.position.set(Math.sin(a)*.14,.24+Math.sin(time*1.3)*.05,Math.cos(a*2)*.05);ol.rotation.y=Math.PI*(.5-.5*Math.max(-1,Math.min(1,Math.cos(a)*5)))+Math.sin(time)*.15;ol.rotation.x=olSpin*Math.PI*4;tail.rotation.y=Math.sin(time*6)*.35;ball.rotation.y=time*.1;
     for(let i=0;i<dustN;i++){dp[i*3]+=Math.sin(time*.3+i)*.0009;dp[i*3+1]-=dt*.02;if(dp[i*3+1]<0)dp[i*3+1]=i<230?6:4}dust.attributes.position.needsUpdate=true}
   if(spot.material.opacity>0)spot.material.opacity=Math.max(0,spot.material.opacity-dt*.55);
   R.render(S,cam)}
 R.setAnimationLoop(frame);
-return{places,go,step(n){const i=places.findIndex(p=>p.id===here);const j=i<0?(cam.position.z<JOIN?places.findIndex(p=>p.id==='wing'):Math.max(1,places.findIndex(p=>p.ladder&&p.ladder[1]<cam.position.z+1))):(i+n+places.length)%places.length;return go(places[j].id)},inset(px){inset=Math.round(px);size()},pull,putBack,active(v){on=v;last=performance.now();if(!v)unhover()},_:{cam,live,set:(x,y,z,a,b)=>{intro=false;if(tween)tween=null;cam.position.set(x,y,z);yaw=a;pitch=b},info:()=>R.info.render,run:()=>busy}};
+return{places,go,peek,step(n){const i=places.findIndex(p=>p.id===here);const j=i<0?(cam.position.z<JOIN?places.findIndex(p=>p.id==='wing'):Math.max(1,places.findIndex(p=>p.ladder&&p.ladder[1]<cam.position.z+1))):(i+n+places.length)%places.length;return go(places[j].id)},inset(px){inset=Math.round(px);size()},pull,putBack,active(v){on=v;last=performance.now();if(!v)unhover()},_:{cam,live,set:(x,y,z,a,b)=>{intro=false;if(tween)tween=null;cam.position.set(x,y,z);yaw=a;pitch=b},info:()=>R.info.render,run:()=>busy}};
 };
