@@ -40,11 +40,13 @@ function render(b){
   const tp=topic(b.topic),on=card.some(c=>c.id===b.id),long=b.t.length>60?' class="long"':'';
   const left=b.thesis?`<div class="plate">${laurel}<p class="small">Written by</p><p class="names">${b.a.map(esc).join('<br>')}</p><h2 id="rT"${long}>${esc(b.t)}</h2><p class="small">Naval Postgraduate School, ${when(b.d)}</p></div>`
    :`<h2 id="rT"${long}>${esc(b.t)}</h2>${b.s?`<p>${esc(b.s)}</p>`:''}<p class="who">${esc(b.a)}</p><p class="small">${esc(b.y)}</p>`;
+  const home=b.sec?`<h3>On the shelf</h3><p>${esc(b.sec)}. ${esc(b.secNote)}</p>`:`<h3>Reach for it when</h3><p>${esc(b.use)}</p>`,cur=b.cur||(b.access==='borrow'?'Commercial book. Check for the newest edition when you borrow it.':b.status==='current'?'Posted by its publisher as the working version when we shelved it in December 2026.':b.status==='older'?'Written before the FAR overhaul. The thinking holds up better than the citations, so check the cites against the current text.':'');
+  const libby='<p class="small">Free with a DoD MWR Libraries sign-in. <a href="working-theory/shelf.html" target="_blank" rel="noopener">Who can use it and how to set it up</a>.</p>';
   const facts=b.thesis?`<h3>On the shelf</h3><p>Graduate Wing, filed under ${esc(tp.name)}.</p><h3>Abstract</h3><p id="abs" class="abs">Loading…</p>`
-   :`<h3>What it covers</h3><p>${esc(b.about)}</p><h3>Reach for it when</h3><p>${esc(b.use)}</p><h3>Currency</h3><p>${b.access==='borrow'?'Commercial book. Check for the newest edition when you borrow it.':b.status==='current'?'Posted by its publisher as the working version when we shelved it in December 2026.':'Written before the FAR overhaul. The thinking holds up better than the citations, so check the cites against the current text.'}</p>`;
+   :`<h3>What it covers</h3><p>${esc(b.about)}</p>${home}${cur?`<h3>Currency</h3><p>${esc(cur)}</p>`:''}`;
   $('spread').innerHTML=`<div class="spread" style="--c:${tp.hue}"><div class="pg">${left}</div><div class="pg">${facts}
-   <div class="row"><a class="btn main" href="${esc(b.url)}" target="_blank" rel="noopener">${b.thesis?'Read it at NPS':b.access==='borrow'?'Find a copy to borrow':'Read it free'}</a><button data-stamp>${on?'Remove from my card':'Stamp my card'}</button></div>
-   ${b.retitled?'<p class="small">NPS lists this paper under a different title. The title here is from the paper itself.</p>':''}${b.thesis?`<div class="row"><button data-copy="link">Copy link to this thesis</button><button data-copy="cite">Copy citation</button></div><p class="small">Is this yours? <a href="https://kthq.org/contact.html" target="_blank" rel="noopener">Tell us</a> if anything on this page should change.</p>`:''}
+   <div class="row"><a class="btn main" href="${esc(b.url)}" target="_blank" rel="noopener">${b.thesis?'Read it at NPS':({borrow:'Find a copy to borrow',libby:'Borrow it free on Libby',store:'See it at the publisher',listing:'See the book listing'})[b.access]||'Read it free'}</a><button data-stamp>${on?'Remove from my card':'Stamp my card'}</button></div>
+   ${b.access==='libby'?libby:''}${b.cited?`<h3>Shows up in</h3><p>${b.cited.map(([h,t])=>`<a href="${esc(h)}" target="_blank" rel="noopener">${esc(t)}</a>`).join('<br>')}</p>`:''}${b.retitled?'<p class="small">NPS lists this paper under a different title. The title here is from the paper itself.</p>':''}${b.thesis?`<div class="row"><button data-copy="link">Copy link to this thesis</button><button data-copy="cite">Copy citation</button></div><p class="small">Is this yours? <a href="https://kthq.org/contact.html" target="_blank" rel="noopener">Tell us</a> if anything on this page should change.</p>`:''}
    <h3>Shelved nearby</h3><ul class="more">${related(b).map(r=>`<li><button data-open="${r.id}">${esc(r.t)}</button></li>`).join('')}</ul>
    <button class="shut" data-shut>Put it back</button></div></div>`;
   if(b.thesis)abstracts().then(x=>{if(current===b)$('abs').textContent=x[b.n]||'No abstract here. Open the full text at NPS.'},()=>{if(current===b)$('abs').textContent='The abstract did not load. It is on the NPS record.'});
@@ -76,8 +78,8 @@ $('q').oninput=()=>list();
 function list(){
   const words=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
   for(const b of $('chips').children)b.setAttribute('aria-pressed',b.dataset.f===filter);
-  const hit=all.filter(b=>(filter==='all'||(filter==='theses'?b.thesis:b.topic===filter))&&words.every(w=>[b.t,b.s,who(b),b.y,b.d,b.about,topic(b.topic).name].join(' ').toLowerCase().includes(w)));
-  const row=b=>`<li><button type="button" data-id="${b.id}" style="--c:${topic(b.topic).hue}"><i></i><span><b>${esc(b.t)}</b><span>${esc(who(b))}</span><span>${b.thesis?when(b.d):esc(b.y)}${b.access==='borrow'?', borrow':!b.thesis&&b.status==='older'?', predates the FAR overhaul':''}</span></span></button></li>`;
+  const hit=all.filter(b=>(filter==='all'||(filter==='theses'?b.thesis:b.topic===filter))&&words.every(w=>[b.t,b.s,who(b),b.y,b.d,b.about,b.sec,topic(b.topic).name].join(' ').toLowerCase().includes(w)));
+  const row=b=>`<li><button type="button" data-id="${b.id}" style="--c:${topic(b.topic).hue}"><i></i><span><b>${esc(b.t)}</b><span>${esc(who(b))}</span><span>${b.thesis?when(b.d):esc(b.y)}${b.access==='borrow'?', borrow':b.sec?'':!b.thesis&&b.status==='older'?', predates the FAR overhaul':''}</span></span></button></li>`;
   const sec=(h,x)=>x.length?`<h3>${esc(h)}</h3><ul>${x.map(row).join('')}</ul>`:'';
   $('count').textContent=hit.length?`${hit.filter(b=>!b.thesis).length} books and ${hit.filter(b=>b.thesis).length} theses`:'Nothing matches. Try one word, or a last name.';
   $('list').innerHTML=L.topics.map(t=>sec(t.name,hit.filter(b=>!b.thesis&&b.topic===t.id))).join('')+sec('The Graduate Wing: NPS theses',hit.filter(b=>b.thesis));
@@ -91,7 +93,7 @@ const script=src=>new Promise((ok,no)=>{const s=document.createElement('script')
 function load(){return loading=loading||(async()=>{
   $('loadNote').textContent='Turning on the lamps…';
   const c=document.createElement('canvas');if(!c.getContext('webgl2'))throw Error('no webgl2');
-  if(!window.THREE)await script('top-priority/play/lib/three.js');await script('library/hall.js?v=2');
+  if(!window.THREE)await script('top-priority/play/lib/three.js');await script('library/hall.js?v=3');
   await Promise.all(['40px "Libre Caslon Display"','600 20px "Libre Franklin"'].map(f=>document.fonts.load(f))).catch(()=>{});
   await new Promise(r=>setTimeout(r,30));
   hall=window.Hall($('hall'),{L,all,topic,who,calm,play,tip:$('tip'),touch,onMove:hint,onLost:()=>{hall=null;loading=null;B.classList.remove('has3d');showList();$('count').textContent='This phone ran out of room for the 3D hall. Every book is here in the catalogue.'},
