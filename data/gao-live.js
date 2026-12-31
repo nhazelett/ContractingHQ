@@ -1,5 +1,5 @@
 window.KTHQ_GAO_DATA = {
-  "generatedAt": "2026-12-30T15:29:57.555Z",
+  "generatedAt": "2026-12-31T15:38:43.580Z",
   "source": {
     "name": "U.S. Government Accountability Office",
     "rssUrl": "https://www.gao.gov/rss/reportslegal.xml",
@@ -7,12 +7,12 @@ window.KTHQ_GAO_DATA = {
   },
   "note": "Automated KTHQ GAO protest watch. Official synopsis/digest text comes from GAO sources when available. Practitioner notes are deterministic triage prompts, not legal advice.",
   "stats": {
-    "total": 17,
-    "latestDecisionDate": "2026-12-22",
+    "total": 18,
+    "latestDecisionDate": "2026-12-31",
     "sustained": 1,
     "denied": 12,
     "dismissed": 1,
-    "mixed": 3,
+    "mixed": 4,
     "unclassified": 0,
     "sourceStatus": {
       "rss": {
@@ -23,11 +23,11 @@ window.KTHQ_GAO_DATA = {
       "recentPage": {
         "ok": true,
         "url": "https://www.gao.gov/legal/bid-protests/recent",
-        "parsedOutcomes": 16
+        "parsedOutcomes": 18
       },
       "productPages": {
-        "attempted": 17,
-        "enriched": 17,
+        "attempted": 18,
+        "enriched": 16,
         "blocked": 0
       },
       "legacyCache": {
@@ -36,6 +36,58 @@ window.KTHQ_GAO_DATA = {
     }
   },
   "items": [
+    {
+      "id": "B-424896",
+      "caseName": "Bye UAS Inc. d/b/a Silent Falcon UAS Technologies",
+      "title": "Bye UAS Inc. d/b/a Silent Falcon UAS Technologies",
+      "bNumbers": [
+        "B-424896"
+      ],
+      "bNumberText": "B-424896",
+      "link": "https://www.gao.gov/products/b-424896",
+      "publicationDate": "2026-12-31",
+      "decisionDate": "2026-12-31",
+      "displayDate": "Dec 31, 2026",
+      "outcome": "denied",
+      "outcomeLabel": "Denied",
+      "outcomeSource": "GAO recent decisions page",
+      "decisionLine": "We deny the protest.",
+      "officialSynopsis": "Bye UAS Inc. d/b/a Silent Falcon UAS Technologies (Silent Falcon), a small business of Vienna, Virginia, protests the award of a contract to Pavement...",
+      "highlights": "",
+      "digest": "",
+      "tags": [
+        "Small business"
+      ],
+      "practitionerNote": "Skim the official synopsis, then read the decision if the facts resemble an active acquisition in your office.",
+      "sourceStatus": "rss",
+      "sourceStatusLabel": "RSS fallback"
+    },
+    {
+      "id": "B-424861",
+      "caseName": "Imperial Construction & Electric, Inc.",
+      "title": "Imperial Construction & Electric, Inc.",
+      "bNumbers": [
+        "B-424861"
+      ],
+      "bNumberText": "B-424861",
+      "link": "https://www.gao.gov/products/b-424861",
+      "publicationDate": "2026-12-31",
+      "decisionDate": "2026-12-31",
+      "displayDate": "Dec 31, 2026",
+      "outcome": "mixed",
+      "outcomeLabel": "Mixed",
+      "outcomeSource": "GAO recent decisions page",
+      "decisionLine": "We deny the protest in part and dismiss it in part.",
+      "officialSynopsis": "Imperial Construction and Electric, Inc., of Springfield, New Jersey, protests the issuance of a Federal Supply Schedule order to A&B Federal, JV...",
+      "highlights": "",
+      "digest": "",
+      "tags": [
+        "Orders / IDIQ"
+      ],
+      "practitionerNote": "Skim the official synopsis, then read the decision if the facts resemble an active acquisition in your office.",
+      "sourceStatus": "rss",
+      "sourceStatusLabel": "RSS fallback"
+    },
     {
       "id": "B-424494.2,B-424494.3,B-424494.4",
       "caseName": "ARIS Inc.",
@@ -207,6 +259,36 @@ window.KTHQ_GAO_DATA = {
       "sourceStatusLabel": "Product page enriched"
     },
     {
+      "id": "B-424823,B-424823.2,B-424823.3,B-424823.4",
+      "caseName": "Tawodi, Inc.",
+      "title": "Tawodi, Inc.",
+      "bNumbers": [
+        "B-424823",
+        "B-424823.2",
+        "B-424823.3",
+        "B-424823.4"
+      ],
+      "bNumberText": "B-424823, B-424823.2, B-424823.3, B-424823.4",
+      "link": "https://www.gao.gov/products/b-424823%2Cb-424823.2%2Cb-424823.3%2Cb-424823.4",
+      "publicationDate": "2026-12-31",
+      "decisionDate": "2026-12-16",
+      "displayDate": "Dec 16, 2026",
+      "outcome": "denied",
+      "outcomeLabel": "Denied",
+      "outcomeSource": "GAO product page",
+      "decisionLine": "We deny the protest.",
+      "officialSynopsis": "Tawodi, Inc., a small business of Vienna, Virginia, protests the Department of the Army, Army Mission and Installation Contracting Command's (MICC)...",
+      "highlights": "",
+      "digest": "Protest that the agency failed to follow regulations regarding the offering of a requirement into the Small Business Administration's 8(a) program without considering adverse impact on existing small business concerns, including the protester, is denied where the protester does not establish a violation of procurement regulations.",
+      "tags": [
+        "Solicitation terms",
+        "Small business"
+      ],
+      "practitionerNote": "If the requirement matters, say it clearly in the solicitation. Ambiguity and unstated evaluation preferences are protest fuel.",
+      "sourceStatus": "product-page",
+      "sourceStatusLabel": "Product page enriched"
+    },
+    {
       "id": "B-424343.6,B-424343.8",
       "caseName": "Applied Training Solutions, LLC",
       "title": "Applied Training Solutions, LLC",
@@ -261,32 +343,6 @@ window.KTHQ_GAO_DATA = {
         "Discussions / FPR"
       ],
       "practitionerNote": "Watch the clock. GAO filing windows are unforgiving, and late supplemental grounds usually die even when the underlying issue matters.",
-      "sourceStatus": "product-page",
-      "sourceStatusLabel": "Product page enriched"
-    },
-    {
-      "id": "B-424675.2",
-      "caseName": "Alpha Genesis, Inc.",
-      "title": "Alpha Genesis, Inc.",
-      "bNumbers": [
-        "B-424675.2"
-      ],
-      "bNumberText": "B-424675.2",
-      "link": "https://www.gao.gov/products/b-424675.2",
-      "publicationDate": "2026-12-14",
-      "decisionDate": "2026-12-11",
-      "displayDate": "Dec 11, 2026",
-      "outcome": "denied",
-      "outcomeLabel": "Denied",
-      "outcomeSource": "GAO product page",
-      "decisionLine": "We deny the protest.",
-      "officialSynopsis": "Alpha Genesis, Inc., of Yemassee, South Carolina, challenges the terms of request for quotations (RFQ) No. 75D30126Q79062, issued by the Department...",
-      "highlights": "",
-      "digest": "Protest challenging various terms of the solicitation as unduly restrictive, unreasonable, or preventing intelligent and equal competition is denied where the record shows that the terms are reasonably related to the agency's needs and provide offerors with sufficient detail to enable them to compete intelligently and on a relatively equal basis.",
-      "tags": [
-        "Solicitation terms"
-      ],
-      "practitionerNote": "If the requirement matters, say it clearly in the solicitation. Ambiguity and unstated evaluation preferences are protest fuel.",
       "sourceStatus": "product-page",
       "sourceStatusLabel": "Product page enriched"
     },
@@ -400,34 +456,6 @@ window.KTHQ_GAO_DATA = {
         "OCI",
         "Solicitation terms",
         "Small business"
-      ],
-      "practitionerNote": "Evaluation records need traceable reasoning. The file should show what the evaluators read, why it mattered, and how the same standard was applied across offerors.",
-      "sourceStatus": "product-page",
-      "sourceStatusLabel": "Product page enriched"
-    },
-    {
-      "id": "B-424293.2",
-      "caseName": "Silicon Valley Fed Systems, LLC",
-      "title": "Silicon Valley Fed Systems, LLC",
-      "bNumbers": [
-        "B-424293.2"
-      ],
-      "bNumberText": "B-424293.2",
-      "link": "https://www.gao.gov/products/b-424293.2",
-      "publicationDate": "2026-12-15",
-      "decisionDate": "2026-12-07",
-      "displayDate": "Dec 7, 2026",
-      "outcome": "denied",
-      "outcomeLabel": "Denied",
-      "outcomeSource": "GAO product page",
-      "decisionLine": "We deny the protest.",
-      "officialSynopsis": "Silicon Valley Fed Systems, LLC, (SiliconFed) a small business of Greenbelt, Maryland, protests the issuance of a task order to DecisionPoint...",
-      "highlights": "",
-      "digest": "Protest that the agency unreasonably and disparately evaluated proposals is denied where the record shows the agency reasonably and fairly evaluated proposals.",
-      "tags": [
-        "Evaluation",
-        "Small business",
-        "Orders / IDIQ"
       ],
       "practitionerNote": "Evaluation records need traceable reasoning. The file should show what the evaluators read, why it mattered, and how the same standard was applied across offerors.",
       "sourceStatus": "product-page",
