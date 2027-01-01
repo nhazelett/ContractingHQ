@@ -1,5 +1,5 @@
 window.KTHQ_GAO_DATA = {
-  "generatedAt": "2026-12-31T15:38:43.580Z",
+  "generatedAt": "2027-01-01T15:58:42.384Z",
   "source": {
     "name": "U.S. Government Accountability Office",
     "rssUrl": "https://www.gao.gov/rss/reportslegal.xml",
@@ -8,11 +8,11 @@ window.KTHQ_GAO_DATA = {
   "note": "Automated KTHQ GAO protest watch. Official synopsis/digest text comes from GAO sources when available. Practitioner notes are deterministic triage prompts, not legal advice.",
   "stats": {
     "total": 18,
-    "latestDecisionDate": "2026-12-31",
+    "latestDecisionDate": "2026-12-30",
     "sustained": 1,
-    "denied": 12,
+    "denied": 11,
     "dismissed": 1,
-    "mixed": 4,
+    "mixed": 5,
     "unclassified": 0,
     "sourceStatus": {
       "rss": {
@@ -27,7 +27,7 @@ window.KTHQ_GAO_DATA = {
       },
       "productPages": {
         "attempted": 18,
-        "enriched": 16,
+        "enriched": 18,
         "blocked": 0
       },
       "legacyCache": {
@@ -46,21 +46,24 @@ window.KTHQ_GAO_DATA = {
       "bNumberText": "B-424896",
       "link": "https://www.gao.gov/products/b-424896",
       "publicationDate": "2026-12-31",
-      "decisionDate": "2026-12-31",
-      "displayDate": "Dec 31, 2026",
-      "outcome": "denied",
-      "outcomeLabel": "Denied",
-      "outcomeSource": "GAO recent decisions page",
+      "decisionDate": "2026-12-30",
+      "displayDate": "Dec 30, 2026",
+      "outcome": "mixed",
+      "outcomeLabel": "Mixed",
+      "outcomeSource": "GAO product page",
       "decisionLine": "We deny the protest.",
       "officialSynopsis": "Bye UAS Inc. d/b/a Silent Falcon UAS Technologies (Silent Falcon), a small business of Vienna, Virginia, protests the award of a contract to Pavement...",
       "highlights": "",
-      "digest": "",
+      "digest": "1. Protest challenging agency's technical evaluation of quotations is denied where the evaluation was reasonable and consistent with the solicitation's evaluation criteria. 2. Protest challenging the scope of solicitation requirements is dismissed as untimely where it was not filed before the deadline for receipt of quotations.",
       "tags": [
+        "Timeliness",
+        "Evaluation",
+        "Solicitation terms",
         "Small business"
       ],
-      "practitionerNote": "Skim the official synopsis, then read the decision if the facts resemble an active acquisition in your office.",
-      "sourceStatus": "rss",
-      "sourceStatusLabel": "RSS fallback"
+      "practitionerNote": "Watch the clock. GAO filing windows are unforgiving, and late supplemental grounds usually die even when the underlying issue matters.",
+      "sourceStatus": "product-page",
+      "sourceStatusLabel": "Product page enriched"
     },
     {
       "id": "B-424861",
@@ -72,21 +75,21 @@ window.KTHQ_GAO_DATA = {
       "bNumberText": "B-424861",
       "link": "https://www.gao.gov/products/b-424861",
       "publicationDate": "2026-12-31",
-      "decisionDate": "2026-12-31",
-      "displayDate": "Dec 31, 2026",
+      "decisionDate": "2026-12-30",
+      "displayDate": "Dec 30, 2026",
       "outcome": "mixed",
       "outcomeLabel": "Mixed",
-      "outcomeSource": "GAO recent decisions page",
+      "outcomeSource": "GAO product page",
       "decisionLine": "We deny the protest in part and dismiss it in part.",
       "officialSynopsis": "Imperial Construction and Electric, Inc., of Springfield, New Jersey, protests the issuance of a Federal Supply Schedule order to A&B Federal, JV...",
       "highlights": "",
-      "digest": "",
+      "digest": "1. Protest that agency improperly awarded contract to bidder whose bid failed to acknowledge all material amendments is denied where the record shows the bid expressly acknowledged two of three amendments, and the contracting officer properly waived acknowledgement of the third amendment as immaterial. 2. Protest that agency's determination of awardee's responsibility was unreasonable is dismissed where protester failed to provide a factual basis required to challenge an affirmative responsibility determination.",
       "tags": [
         "Orders / IDIQ"
       ],
       "practitionerNote": "Skim the official synopsis, then read the decision if the facts resemble an active acquisition in your office.",
-      "sourceStatus": "rss",
-      "sourceStatusLabel": "RSS fallback"
+      "sourceStatus": "product-page",
+      "sourceStatusLabel": "Product page enriched"
     },
     {
       "id": "B-424494.2,B-424494.3,B-424494.4",
@@ -109,6 +112,34 @@ window.KTHQ_GAO_DATA = {
       "officialSynopsis": "ARIS, Inc., a small business of Greensboro, North Carolina, protests the Department of the Navy's decision not to award ARIS a phase I SBIR contract...",
       "highlights": "",
       "digest": "Protest of an agency's decision not to fund a phase I Small Business Innovation Research (SBIR) proposal is denied where the agency's evaluation was consistent with the terms of the solicitation and applicable procurement law.",
+      "tags": [
+        "Evaluation",
+        "Solicitation terms",
+        "Small business"
+      ],
+      "practitionerNote": "Evaluation records need traceable reasoning. The file should show what the evaluators read, why it mattered, and how the same standard was applied across offerors.",
+      "sourceStatus": "product-page",
+      "sourceStatusLabel": "Product page enriched"
+    },
+    {
+      "id": "B-424965",
+      "caseName": "Elevation, Ltd.",
+      "title": "Elevation, Ltd.",
+      "bNumbers": [
+        "B-424965"
+      ],
+      "bNumberText": "B-424965",
+      "link": "https://www.gao.gov/products/b-424965",
+      "publicationDate": "2026-12-31",
+      "decisionDate": "2026-12-22",
+      "displayDate": "Dec 22, 2026",
+      "outcome": "denied",
+      "outcomeLabel": "Denied",
+      "outcomeSource": "GAO product page",
+      "decisionLine": "We deny the protest.",
+      "officialSynopsis": "Elevation, Ltd., a small business of Washington, D.C., protests the establishment of a blanket purchase agreement (BPA) with Red Carrot, Inc., a...",
+      "highlights": "",
+      "digest": "Protest challenging the agency's evaluation of the protester's quotation is denied where the evaluation was reasonable and consistent with the terms of the solicitation.",
       "tags": [
         "Evaluation",
         "Solicitation terms",
@@ -400,35 +431,6 @@ window.KTHQ_GAO_DATA = {
         "Orders / IDIQ"
       ],
       "practitionerNote": "Read sustained decisions closely. They usually point to a file habit that can be fixed before the next protest.",
-      "sourceStatus": "product-page",
-      "sourceStatusLabel": "Product page enriched"
-    },
-    {
-      "id": "B-424803,B-424803.2",
-      "caseName": "Arcis FM, LLC",
-      "title": "Arcis FM, LLC",
-      "bNumbers": [
-        "B-424803",
-        "B-424803.2"
-      ],
-      "bNumberText": "B-424803, B-424803.2",
-      "link": "https://www.gao.gov/products/b-424803%2Cb-424803.2",
-      "publicationDate": "2026-12-15",
-      "decisionDate": "2026-12-10",
-      "displayDate": "Dec 10, 2026",
-      "outcome": "denied",
-      "outcomeLabel": "Denied",
-      "outcomeSource": "GAO product page",
-      "decisionLine": "We deny the protest.",
-      "officialSynopsis": "Arcis FM, LLC (Arcis), a service-disabled veteran-owned small business (SDVOSB) of Oceanside, California, protests the termination of its award for...",
-      "highlights": "",
-      "digest": "Protest challenging the agency's decision to take corrective action by terminating the award of a contract to the protester, cancelling the solicitation, and issuing a new solicitation with revised requirements is denied where the record shows that the agency's decision to take corrective action was reasonable, appropriate, and supported by the record, and not pretextual as argued by the protester.",
-      "tags": [
-        "Corrective action",
-        "Solicitation terms",
-        "Small business"
-      ],
-      "practitionerNote": "If the requirement matters, say it clearly in the solicitation. Ambiguity and unstated evaluation preferences are protest fuel.",
       "sourceStatus": "product-page",
       "sourceStatusLabel": "Product page enriched"
     },
